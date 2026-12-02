@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo Card Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful but tidy print utility — a tool that opens mid-use.
+   IDEA: a bingo hall caller's desk; the live sheet of paper is the hero.
+   PICTURE: the real first PDF page, drawn by the same canvas renderer as the export.
+   COLOUR and TYPE: dauber magenta + sunny yellow on white / deep plum night; Archivo Black + Inter.
+   LAYOUT: preview left (large), controls column right; stacks title, preview, controls under 900px. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#15121c);--ink:light-dark(#1a1620,#f2eef8);--mute:light-dark(#5f5869,#b3abc0);
+ --dab:light-dark(#d1185f,#ff5b97);--dab-ink:#fff;--sun:#ffcf33;
+ --desk:light-dark(#f1edf5,#0c0a11);--line:light-dark(#d9d3e0,#3a3347);--field:light-dark(#fff,#1e1a27);--hover:light-dark(#f6f2f9,#272233);--err:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.2vw,48px) max(5vw,16px)}
+.top{background:var(--dab);color:var(--dab-ink);padding-block:clamp(18px,2.6vw,34px);position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:max(5vw,16px);top:50%;width:84px;height:84px;margin-top:-42px;border-radius:50%;background:var(--sun);box-shadow:-46px 18px 0 -14px rgba(255,255,255,.35),-96px -10px 0 -26px rgba(255,255,255,.25)}
+.top h1{font:400 clamp(30px,4.4vw,48px)/1.05 "Archivo Black",Inter,sans-serif;margin:0;max-width:16ch;text-wrap:balance;position:relative;z-index:1}
+.top p{margin:.4em 0 0;max-width:46ch;position:relative;z-index:1;opacity:.95}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr) minmax(0,400px);align-items:start}
+.stage{position:sticky;top:16px}
+.desk{background:var(--desk);border-radius:14px;padding:clamp(14px,2.4vw,32px);display:grid;place-items:center;min-height:300px}
+#pv{display:block;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12),0 12px 30px -8px rgba(40,10,40,.35);border-radius:2px}
+.cap{color:var(--mute);font-size:14px;margin:.7em 2px 0}
+form{display:grid;gap:18px}
+label,.lab{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.hint{font-weight:400;color:var(--mute);font-size:13px}
+textarea,input[type=text],input[type=number],input[type=search],select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:220px;resize:vertical;line-height:1.45}
+:focus-visible{outline:3px solid var(--dab);outline-offset:2px}
+textarea:focus-visible,input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--dab)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.count{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.count b{color:var(--ink)}.count .bad{color:var(--err)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{margin:0;padding:10px 12px;cursor:pointer;font-weight:600;min-height:44px;position:relative;background:var(--field)}
+.seg label+label{border-left:1.5px solid var(--line)}
+.seg label span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--dab);color:var(--dab-ink)}
+.seg label:has(input:checked) span{color:inherit;opacity:.9}
+.seg label:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:-3px}
+.free{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.sw{appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.sw:checked{background:var(--dab)}.sw:checked::after{transform:translateX(22px)}
+.sw:disabled{opacity:.4;cursor:not-allowed}
+.seed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;cursor:pointer;border:1.5px solid var(--line);background:var(--field);color:var(--ink);padding:0 16px}
+.go{background:var(--ink);color:var(--bg);border:0;font-size:17px;min-height:54px;width:100%}
+.go:disabled{opacity:.5;cursor:progress}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px;visibility:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--dab);transition:width .12s}
+#msg{font-size:14px;margin:8px 0 0;min-height:1.5em}#msg.err{color:var(--err)}
+#again{margin-top:8px;display:none}
+.note{font-size:13px;color:var(--mute);margin:0}
+.fprow{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:8px}
+.fbtn{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font-weight:400;padding:0 12px}
+.fbtn .fname{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbtn .hint{flex:none}
+.fpanel{margin-top:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--field)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{min-height:34px;padding:0 12px;border-radius:99px;font-weight:600;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flist{list-style:none;margin:0;padding:0;max-height:320px;overflow-y:auto;overscroll-behavior:contain}
+.flist button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:0;border-radius:8px;background:none;text-align:left;font-weight:400;padding:6px 10px;min-height:46px}
+.flist button:hover,.flist button[aria-selected=true]{background:var(--hover)}
+.flist .nm{font-size:20px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flist small{color:var(--mute);font-size:13px;flex:none}
+.drop{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border:1.5px dashed var(--line);border-radius:10px;cursor:pointer;font-weight:600;color:var(--mute);text-align:center;padding:10px 14px;position:relative;margin:0}
+.drop.over{border-color:var(--dab);color:var(--dab);background:var(--hover)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:has(input:focus-visible){outline:3px solid var(--dab);outline-offset:2px}
+.lset{display:grid;gap:12px;margin-top:10px}
+.lrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+#thumb{display:block;height:64px;width:96px;border-radius:8px;border:1.5px solid var(--line);background:repeating-conic-gradient(#d8d8d8 0 25%,#fff 0 50%) 0 0/12px 12px}
+.lname{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3 label{text-align:center}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:10px;align-items:center}
+.rng output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--dab);min-height:44px;margin:0}
+#logoNote:empty{display:none}#logoNote.err{color:var(--err)}
+@media(max-width:600px){.top::after{width:44px;height:44px;top:20px;margin-top:0;right:16px;box-shadow:none}.top h1,.top p{padding-right:56px}}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:420px){.row,.seg:not(.seg3){grid-template-columns:minmax(0,1fr)}.seg:not(.seg3) label+label{border-left:0;border-top:1.5px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <h1>Bingo card generator</h1>
+ <p>Paste your words, choose a size and fonts, get a print-ready PDF.</p>
+</header>
+<main class="band">
+ <div class="wrap">
+  <section class="stage" aria-label="Preview of the first page">
+   <div class="desk" id="desk"><canvas id="pv" role="img" aria-label="First page preview"></canvas></div>
+   <p class="cap" id="cap">Page 1 preview</p>
+  </section>
+  <form id="f" autocomplete="off">
+   <div>
+    <label for="words">Words or phrases <span class="hint">— one per line (or comma-separated)</span></label>
+    <textarea id="words" spellcheck="false"></textarea>
+    <div class="count"><span id="wc"></span><span id="need"></span></div>
+    <p class="note" id="samp">Sample list. Replace it with your own.</p>
+   </div>
+   <div class="row">
+    <div><label for="n">Board size</label>
+     <select id="n"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5" selected>5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option><option value="9">9 × 9</option></select></div>
+    <div><label for="count">Boards</label><input id="count" type="number" min="1" max="500" value="20" inputmode="numeric"></div>
+   </div>
+   <div>
+    <label for="free">Free space <span class="hint" id="freeHint">— centre cell</span></label>
+    <div class="free"><input type="checkbox" class="sw" id="free" checked aria-describedby="freeHint"><input type="text" id="freeText" value="FREE" maxlength="40" aria-label="Free space label"></div>
+   </div>
+   <div><label for="title">Title on each board <span class="hint">— optional</span></label><input type="text" id="title" value="BINGO" maxlength="60"></div>
+   <div>
+    <span class="lab" id="logoL">Logo <span class="hint">— optional, above the title</span></span>
+    <label class="drop" id="drop"><input type="file" id="logoIn" accept="image/png,image/webp,image/svg+xml,image/gif,image/avif,image/jpeg,.svg" aria-labelledby="logoL logoTxt"><span id="logoTxt">Add a logo — tap or drop an image</span></label>
+    <div class="lset" id="lset" hidden>
+     <div class="lrow"><canvas id="thumb" aria-hidden="true"></canvas><span class="lname" id="lname"></span><button type="button" id="logoRm">Remove</button></div>
+     <div><span class="lab" id="lpL">Logo position</span>
+     <div class="seg seg3" role="radiogroup" aria-labelledby="lpL">
+      <label><input type="radio" name="lp" value="l">Left</label>
+      <label><input type="radio" name="lp" value="c" checked>Centre</label>
+      <label><input type="radio" name="lp" value="r">Right</label>
+     </div></div>
+     <div><label for="lh">Logo size <span class="hint">— keeps the image’s shape</span></label>
+     <div class="rng"><input type="range" id="lh" min="10" max="100" step="5" value="50"><output id="lhOut" for="lh">50%</output></div></div>
+    </div>
+    <p class="note" id="logoNote" role="status"></p>
+   </div>
+   <div class="fp" id="fpH" data-label="Header font"></div>
+   <div class="fp" id="fpC" data-label="Cell font"></div>
+   <div>
+    <span class="lab" id="paperL">Paper</span>
+    <div class="seg" role="radiogroup" aria-labelledby="paperL">
+     <label><input type="radio" name="layout" value="a4" checked>A4<span>One board per page</span></label>
+     <label><input type="radio" name="layout" value="a5">A5 split<span>Two per A4, with a cut line</span></label>
+    </div>
+   </div>
+   <div>
+    <span class="lab" id="qL">Print quality</span>
+    <div class="seg" role="radiogroup" aria-labelledby="qL">
+     <label><input type="radio" name="q" value="200" checked>Standard<span>200 dpi, smaller file</span></label>
+     <label><input type="radio" name="q" value="300">High<span>300 dpi, crisper text</span></label>
+    </div>
+   </div>
+   <div>
+    <label for="seed">Seed <span class="hint">— the same seed makes the same boards</span></label>
+    <div class="seed"><input type="text" id="seed" maxlength="32"><button type="button" id="newSeed">New</button></div>
+   </div>
+   <div>
+    <button type="submit" class="go" id="go">Generate PDF</button>
+    <div class="bar" id="bar"><i id="barf"></i></div>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <button type="button" id="again">Download PDF again</button>
+   </div>
+  </form>
+ </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PT=72/25.4, LH=1.15, A4=[595.28,841.89];
+const INK='#111111', FREEFILL='#e6e6e6';
+const SAMPLE=["You're on mute","Can everyone see my screen?","Let's circle back","Sorry, go ahead","Hard stop at the hour","Can you hear me now?","Let's take this offline","Quick sync","Dog barking","Someone's eating","Frozen video","Wrong window shared","Per my last email","Any questions? (silence)","Low-hanging fruit","Let's park that","Who just joined?","Echo on the line","Running two minutes late","Action items","Bandwidth","Ping me after","Let's not boil the ocean","Next slide please","Thumbs-up reaction","Child cameo","Can we get a recap?","We're over time","Great question","I'll share the deck after"];
+const CJK='\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af\\uff00-\\uffef';
+const TOK=new RegExp(`[${CJK}]|[^\\s${CJK}]+?-(?=[^\\s${CJK}-])|[^\\s${CJK}]+|\\s+`,'g');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const tick=()=>new Promise(r=>setTimeout(r,0));
+const randSeed=()=>Math.random().toString(36).slice(2,8);
+
+/* ---------- Google Fonts catalogue (google-font-metadata, Jan 2026) ---------- */
+const CAT={s:'Sans',S:'Serif',d:'Display',h:'Handwriting',m:'Mono'};
+const FONTS="ABeeZee;s;4|ADLaM Display;d;4|AR One Sans;s;4567|Abel;s;4|Abhaya Libre;S;45678|Aboreto;d;4|Abril Fatface;d;4|Abyssinica SIL;S;4|Aclonica;s;4|Acme;s;4|Actor;s;4|Adamina;S;4|Advent Pro;s;123456789|Afacad;s;4567|Afacad Flux;s;123456789|Agbalumo;d;4|Agdasima;s;47|Agu Display;d;4|Aguafina Script;h;4|Akatab;s;456789|Akaya Kanadaka;d;4|Akaya Telivigala;d;4|Akronim;d;4|Akshar;s;34567|Aladin;d;4|Alan Sans;s;3456789|Alata;s;4|Alatsi;s;4|Albert Sans;s;123456789|Aldrich;s;4|Alef;s;47|Alegreya;S;456789|Alegreya SC;S;45789|Alegreya Sans;s;1345789|Alegreya Sans SC;s;1345789|Aleo;S;123456789|Alex Brush;h;4|Alexandria;s;123456789|Alfa Slab One;d;4|Alice;S;4|Alike;S;4|Alike Angular;S;4|Alkalami;S;4|Alkatra;d;4567|Allan;d;47|Allerta;s;4|Allerta Stencil;s;4|Allison;h;4|Allura;h;4|Almarai;s;3478|Almendra;S;47|Almendra Display;d;4|Almendra SC;S;4|Alumni Sans;s;123456789|Alumni Sans Collegiate One;s;4|Alumni Sans Inline One;d;4|Alumni Sans Pinstripe;s;4|Alumni Sans SC;s;123456789|Amarante;d;4|Amaranth;s;47|Amarna;s;1234567|Amatic SC;h;47|Amethysta;S;4|Amiko;s;467|Amiri;S;47|Amiri Quran;S;4|Amita;h;47|Anaheim;s;45678|Ancizar Sans;s;123456789|Ancizar Serif;S;3456789|Andada Pro;S;45678|Andika;s;47|Anek Bangla;s;12345678|Anek Devanagari;s;12345678|Anek Gujarati;s;12345678|Anek Gurmukhi;s;12345678|Anek Kannada;s;12345678|Anek Latin;s;12345678|Anek Malayalam;s;12345678|Anek Odia;s;12345678|Anek Tamil;s;12345678|Anek Telugu;s;12345678|Angkor;d;4|Annapurna SIL;S;47|Annie Use Your Telescope;h;4|Anonymous Pro;m;47|Anta;s;4|Antic;s;4|Antic Didone;S;4|Antic Slab;S;4|Anton;s;4|Anton SC;s;4|Antonio;s;1234567|Anuphan;s;1234567|Anybody;d;123456789|Aoboshi One;S;4|Arapey;S;4|Arbutus;S;4|Arbutus Slab;S;4|Architects Daughter;h;4|Archivo;s;123456789|Archivo Black;s;4|Archivo Narrow;s;4567|Are You Serious;h;4|Aref Ruqaa;S;47|Aref Ruqaa Ink;S;47|Arima;d;1234567|Arimo;s;4567|Arizonia;h;4|Armata;s;4|Arsenal;s;47|Arsenal SC;s;47|Artifika;S;4|Arvo;S;47|Arya;s;47|Asap;s;123456789|Asap Condensed;s;23456789|Asar;S;4|Asimovian;s;4|Asset;d;4|Assistant;s;2345678|Asta Sans;s;345678|Astloch;d;47|Asul;S;47|Athiti;s;234567|Atkinson Hyperlegible;s;47|Atkinson Hyperlegible Mono;s;2345678|Atkinson Hyperlegible Next;s;2345678|Atma;d;34567|Atomic Age;d;4|Aubrey;d;4|Audiowide;d;4|Autour One;d;4|Average;S;4|Average Sans;s;4|Averia Gruesa Libre;d;4|Averia Libre;d;347|Averia Sans Libre;d;347|Averia Serif Libre;d;347|Azeret Mono;m;123456789|B612;s;47|B612 Mono;m;47|BBH Bartle;s;4|BBH Bogle;s;4|BBH Hegarty;s;4|BIZ UDGothic;s;47|BIZ UDMincho;S;47|BIZ UDPGothic;s;47|BIZ UDPMincho;S;47|Babylonica;h;4|Bacasime Antique;S;4|Bad Script;h;4|Badeen Display;d;4|Bagel Fat One;d;4|Bahiana;d;4|Bahianita;d;4|Bai Jamjuree;s;234567|Bakbak One;d;4|Ballet;h;4|Baloo 2;d;45678|Baloo Bhai 2;d;45678|Baloo Bhaijaan 2;d;45678|Baloo Bhaina 2;d;45678|Baloo Chettan 2;d;45678|Baloo Da 2;d;45678|Baloo Paaji 2;d;45678|Baloo Tamma 2;d;45678|Baloo Tammudu 2;d;45678|Baloo Thambi 2;d;45678|Balsamiq Sans;d;47|Balthazar;S;4|Bangers;d;4|Barlow;s;123456789|Barlow Condensed;s;123456789|Barlow Semi Condensed;s;123456789|Barriecito;d;4|Barrio;d;4|Basic;s;4|Baskervville;S;4567|Baskervville SC;S;4567|Battambang;d;13479|Baumans;d;4|Bayon;s;4|Be Vietnam Pro;s;123456789|Beau Rivage;h;4|Bebas Neue;s;4|Beiruti;s;23456789|Belanosima;s;467|Belgrano;S;4|Bellefair;S;4|Belleza;s;4|Bellota;d;347|Bellota Text;d;347|BenchNine;s;347|Benne;S;4|Bentham;S;4|Berkshire Swash;h;4|Besley;S;456789|Beth Ellen;h;4|Bevan;S;4|BhuTuka Expanded One;S;4|Big Shoulders;d;123456789|Big Shoulders Inline;d;123456789|Big Shoulders Stencil;d;123456789|Bigelow Rules;d;4|Bigshot One;d;4|Bilbo;h;4|Bilbo Swash Caps;h;4|BioRhyme;S;2345678|BioRhyme Expanded;S;23478|Birthstone;h;4|Birthstone Bounce;h;45|Biryani;s;2346789|Bitcount;d;123456789|Bitcount Grid Double;d;123456789|Bitcount Grid Double Ink;d;123456789|Bitcount Grid Single;d;123456789|Bitcount Grid Single Ink;d;123456789|Bitcount Ink;d;123456789|Bitcount Prop Double;d;123456789|Bitcount Prop Double Ink;d;123456789|Bitcount Prop Single;d;123456789|Bitcount Prop Single Ink;d;123456789|Bitcount Single;d;123456789|Bitcount Single Ink;d;123456789|Bitter;S;123456789|Black And White Picture;d;4|Black Han Sans;s;4|Black Ops One;d;4|Blaka;d;4|Blaka Hollow;d;4|Blaka Ink;d;4|Blinker;s;12346789|Bodoni Moda;S;456789|Bodoni Moda SC;S;456789|Bokor;d;4|Boldonse;d;4|Bona Nova;S;47|Bona Nova SC;S;47|Bonbon;h;4|Bonheur Royale;h;4|Boogaloo;d;4|Borel;h;4|Bowlby One;d;4|Bowlby One SC;d;4|Braah One;s;4|Brawler;S;47|Bree Serif;S;4|Bricolage Grotesque;s;2345678|Bruno Ace;d;4|Bruno Ace SC;d;4|Brygada 1918;S;4567|Bubblegum Sans;d;4|Bubbler One;s;4|Buda;d;3|Buenard;S;4567|Bungee;d;4|Bungee Hairline;d;4|Bungee Inline;d;4|Bungee Outline;d;4|Bungee Shade;d;4|Bungee Spice;d;4|Bungee Tint;d;4|Butcherman;d;4|Butterfly Kids;h;4|Bytesized;s;4|Cabin;s;4567|Cabin Condensed;s;4567|Cabin Sketch;d;47|Cactus Classical Serif;S;4|Caesar Dressing;d;4|Cagliostro;s;4|Cairo;s;23456789|Cairo Play;s;23456789|Cal Sans;s;4|Caladea;S;47|Calistoga;d;4|Calligraffitti;h;4|Cambay;s;47|Cambo;S;4|Candal;s;4|Cantarell;s;47|Cantata One;S;4|Cantora One;s;4|Caprasimo;d;4|Capriola;s;4|Caramel;h;4|Carattere;h;4|Cardo;S;47|Carlito;s;47|Carme;s;4|Carrois Gothic;s;4|Carrois Gothic SC;s;4|Carter One;d;4|Cascadia Code;s;234567|Cascadia Mono;s;234567|Castoro;S;4|Castoro Titling;d;4|Catamaran;s;123456789|Caudex;S;47|Cause;h;123456789|Caveat;h;4567|Caveat Brush;h;4|Cedarville Cursive;h;4|Ceviche One;d;4|Chakra Petch;s;34567|Changa;s;2345678|Changa One;d;4|Chango;d;4|Charis SIL;S;47|Charm;h;47|Charmonman;h;47|Chathura;s;13478|Chau Philomene One;s;4|Chela One;d;4|Chelsea Market;d;4|Chenla;d;4|Cherish;h;4|Cherry Bomb One;d;4|Cherry Cream Soda;d;4|Cherry Swash;d;47|Chewy;d;4|Chicle;d;4|Chilanka;h;4|Chiron GoRound TC;s;23456789|Chiron Hei HK;s;23456789|Chiron Sung HK;S;23456789|Chivo;s;123456789|Chivo Mono;m;123456789|Chocolate Classical Sans;s;4|Chokokutai;d;4|Chonburi;d;4|Cinzel;S;456789|Cinzel Decorative;d;479|Clicker Script;h;4|Climate Crisis;d;4|Coda;d;48|Codystar;d;34|Coiny;d;4|Combo;d;4|Comfortaa;d;34567|Comforter;h;4|Comforter Brush;h;4|Comic Neue;h;347|Comic Relief;d;47|Coming Soon;h;4|Comme;s;123456789|Commissioner;s;123456789|Concert One;d;4|Condiment;h;4|Content;d;47|Contrail One;d;4|Convergence;s;4|Cookie;h;4|Copse;S;4|Coral Pixels;d;4|Corben;d;47|Corinthia;h;47|Cormorant;S;34567|Cormorant Garamond;S;34567|Cormorant Infant;S;34567|Cormorant SC;S;34567|Cormorant Unicase;S;34567|Cormorant Upright;S;34567|Cossette Texte;s;47|Cossette Titre;s;47|Courgette;h;4|Courier Prime;m;47|Cousine;m;47|Coustard;S;49|Covered By Your Grace;h;4|Crafty Girls;h;4|Creepster;d;4|Crete Round;S;4|Crimson Pro;S;23456789|Crimson Text;S;467|Croissant One;d;4|Crushed;d;4|Cuprum;s;4567|Cute Font;d;4|Cutive;S;4|Cutive Mono;m;4|DM Mono;m;345|DM Sans;s;123456789|DM Serif Display;S;4|DM Serif Text;S;4|Dai Banna SIL;S;34567|Damion;h;4|Dancing Script;h;4567|Danfo;S;4|Dangrek;d;4|Darker Grotesque;s;3456789|Darumadrop One;d;4|David Libre;S;457|Dawning of a New Day;h;4|Days One;s;4|Dekko;h;4|Dela Gothic One;d;4|Delicious Handrawn;h;4|Delius;h;4|Delius Swash Caps;h;4|Delius Unicase;h;47|Della Respira;S;4|Denk One;s;4|Devonshire;h;4|Dhurjati;s;4|Didact Gothic;s;4|Diphylleia;S;4|Diplomata;d;4|Diplomata SC;d;4|Do Hyeon;s;4|Dokdo;d;4|Domine;S;4567|Donegal One;S;4|Dongle;s;347|Doppio One;s;4|Dorsa;s;4|Dosis;s;2345678|DotGothic16;s;4|Doto;s;123456789|Dr Sugiyama;h;4|Duru Sans;s;4|DynaPuff;d;4567|Dynalight;d;4|EB Garamond;S;45678|Eagle Lake;h;4|East Sea Dokdo;h;4|Eater;d;4|Economica;s;47|Eczar;S;45678|Edu AU VIC WA NT Arrows;h;4567|Edu AU VIC WA NT Dots;h;4567|Edu AU VIC WA NT Guides;h;4567|Edu AU VIC WA NT Hand;h;4567|Edu AU VIC WA NT Pre;h;4567|Edu NSW ACT Cursive;h;4567|Edu NSW ACT Foundation;h;4567|Edu NSW ACT Hand Pre;h;4567|Edu QLD Beginner;h;4567|Edu QLD Hand;h;4567|Edu SA Beginner;h;4567|Edu SA Hand;h;4567|Edu TAS Beginner;h;4567|Edu VIC WA NT Beginner;h;4567|Edu VIC WA NT Hand;h;4567|Edu VIC WA NT Hand Pre;h;4567|El Messiri;s;4567|Electrolize;s;4|Elms Sans;s;123456789|Elsie;d;49|Elsie Swash Caps;d;49|Emblema One;d;4|Emilys Candy;d;4|Encode Sans;s;123456789|Encode Sans Condensed;s;123456789|Encode Sans Expanded;s;123456789|Encode Sans SC;s;123456789|Encode Sans Semi Condensed;s;123456789|Encode Sans Semi Expanded;s;123456789|Engagement;h;4|Englebert;s;4|Enriqueta;S;4567|Ephesis;h;4|Epilogue;s;123456789|Epunda Sans;s;3456789|Epunda Slab;S;3456789|Erica One;d;4|Esteban;S;4|Estonia;h;4|Euphoria Script;h;4|Ewert;d;4|Exile;d;4|Exo;s;123456789|Exo 2;s;123456789|Expletus Sans;d;4567|Explora;h;4|Faculty Glyphic;s;4|Fahkwang;s;234567|Familjen Grotesk;s;4567|Fanwood Text;S;4|Farro;s;3457|Farsan;d;4|Fascinate;d;4|Fascinate Inline;d;4|Faster One;d;4|Fasthand;d;4|Fauna One;S;4|Faustina;S;345678|Federant;d;4|Federo;s;4|Felipa;h;4|Fenix;S;4|Festive;h;4|Figtree;s;3456789|Finger Paint;d;4|Finlandica;s;4567|Fira Code;m;34567|Fira Mono;m;457|Fira Sans;s;123456789|Fira Sans Condensed;s;123456789|Fira Sans Extra Condensed;s;123456789|Fjalla One;s;4|Fjord One;S;4|Flamenco;d;34|Flavors;d;4|Fleur De Leah;h;4|Flow Block;d;4|Flow Circular;d;4|Flow Rounded;d;4|Foldit;d;123456789|Fondamento;h;4|Fontdiner Swanky;d;4|Forum;d;4|Fragment Mono;m;4|Francois One;s;4|Frank Ruhl Libre;S;3456789|Fraunces;S;123456789|Freckle Face;d;4|Fredericka the Great;d;4|Fredoka;s;34567|Freehand;d;4|Freeman;d;4|Fresca;s;4|Frijole;d;4|Fruktur;d;4|Fugaz One;d;4|Fuggles;h;4|Funnel Display;d;345678|Funnel Sans;s;345678|Fustat;s;2345678|Fuzzy Bubbles;h;47|GFS Didot;S;4|GFS Neohellenic;s;47|Ga Maamli;d;4|Gabarito;d;456789|Gabriela;S;4|Gaegu;h;347|Gafata;s;4|Gajraj One;d;4|Galada;d;4|Galdeano;s;4|Galindo;d;4|Gamja Flower;h;4|Gantari;s;123456789|Gasoek One;s;4|Gayathri;s;147|Geist;s;123456789|Geist Mono;m;123456789|Gelasio;S;4567|Gemunu Libre;s;2345678|Genos;s;123456789|Gentium Book Plus;S;47|Gentium Plus;S;47|Geo;s;4|Geologica;s;123456789|Geom;s;3456789|Georama;s;123456789|Geostar;d;4|Geostar Fill;d;4|Germania One;d;4|Gideon Roman;d;4|Gidole;s;4|Gidugu;s;4|Gilda Display;S;4|Girassol;d;4|Give You Glory;h;4|Glass Antiqua;d;4|Glegoo;S;47|Gloock;S;4|Gloria Hallelujah;h;4|Glory;s;12345678|Gluten;d;123456789|Goblin One;d;4|Gochi Hand;h;4|Goldman;d;47|Golos Text;s;456789|Google Sans;s;4567|Google Sans Code;m;345678|Google Sans Flex;s;123456789|Gorditas;d;47|Gothic A1;s;123456789|Gotu;s;4|Goudy Bookletter 1911;S;4|Gowun Batang;S;47|Gowun Dodum;s;4|Graduate;S;4|Grand Hotel;h;4|Grandiflora One;S;4|Grandstander;d;123456789|Grape Nuts;h;4|Gravitas One;d;4|Great Vibes;h;4|Grechen Fuemen;h;4|Grenze;S;123456789|Grenze Gotisch;d;123456789|Grey Qo;h;4|Griffy;d;4|Gruppo;s;4|Gudea;s;47|Gugi;d;4|Gulzar;S;4|Gupter;S;457|Gurajada;s;4|Gwendolyn;h;47|Habibi;S;4|Hachi Maru Pop;h;4|Hahmlet;S;123456789|Halant;S;34567|Hammersmith One;s;4|Hanalei;d;4|Hanalei Fill;d;4|Handjet;d;123456789|Handlee;h;4|Hanken Grotesk;s;123456789|Hanuman;S;123456789|Happy Monkey;d;4|Harmattan;s;4567|Headland One;S;4|Hedvig Letters Sans;s;4|Hedvig Letters Serif;S;4|Heebo;s;123456789|Henny Penny;d;4|Hepta Slab;S;123456789|Herr Von Muellerhoff;h;4|Hi Melody;h;4|Hina Mincho;S;4|Hind;s;34567|Hind Guntur;s;34567|Hind Madurai;s;34567|Hind Mysuru;s;34567|Hind Siliguri;s;34567|Hind Vadodara;s;34567|Holtwood One SC;S;4|Homemade Apple;h;4|Homenaje;s;4|Honk;d;4|Host Grotesk;s;345678|Hubballi;s;4|Hubot Sans;s;23456789|Huninn;s;4|Hurricane;h;4|IBM Plex Mono;m;1234567|IBM Plex Sans;s;1234567|IBM Plex Sans Arabic;s;1234567|IBM Plex Sans Condensed;s;1234567|IBM Plex Sans Devanagari;s;1234567|IBM Plex Sans Hebrew;s;1234567|IBM Plex Sans JP;s;1234567|IBM Plex Sans KR;s;1234567|IBM Plex Sans Thai;s;1234567|IBM Plex Sans Thai Looped;s;1234567|IBM Plex Serif;S;1234567|IM Fell DW Pica;S;4|IM Fell DW Pica SC;S;4|IM Fell Double Pica;S;4|IM Fell Double Pica SC;S;4|IM Fell English;S;4|IM Fell English SC;S;4|IM Fell French Canon;S;4|IM Fell French Canon SC;S;4|IM Fell Great Primer;S;4|IM Fell Great Primer SC;S;4|Iansui;h;4|Ibarra Real Nova;S;4567|Iceberg;d;4|Iceland;d;4|Imbue;S;123456789|Imperial Script;h;4|Imprima;s;4|Inclusive Sans;s;34567|Inconsolata;m;23456789|Inder;s;4|Indie Flower;h;4|Ingrid Darling;h;4|Inika;S;47|Inknut Antiqua;S;3456789|Inria Sans;s;347|Inria Serif;S;347|Inspiration;h;4|Instrument Sans;s;4567|Instrument Serif;S;4|Intel One Mono;m;34567|Inter;s;123456789|Inter Tight;s;123456789|Irish Grover;d;4|Island Moments;h;4|Istok Web;s;47|Italiana;s;4|Italianno;h;4|Itim;h;4|Jacquard 12;d;4|Jacquard 12 Charted;d;4|Jacquard 24;d;4|Jacquard 24 Charted;d;4|Jacquarda Bastarda 9;d;4|Jacquarda Bastarda 9 Charted;d;4|Jacques Francois;S;4|Jacques Francois Shadow;d;4|Jaini;d;4|Jaini Purva;d;4|Jaldi;s;47|Jaro;s;4|Jersey 10;d;4|Jersey 10 Charted;d;4|Jersey 15;d;4|Jersey 15 Charted;d;4|Jersey 20;d;4|Jersey 20 Charted;d;4|Jersey 25;d;4|Jersey 25 Charted;d;4|JetBrains Mono;m;12345678|Jim Nightshade;h;4|Joan;S;4|Jockey One;s;4|Jolly Lodger;d;4|Jomhuria;d;4|Jomolhari;S;4|Josefin Sans;s;1234567|Josefin Slab;S;1234567|Jost;s;123456789|Joti One;d;4|Jua;s;4|Judson;S;47|Julee;h;4|Julius Sans One;s;4|Junge;S;4|Jura;s;34567|Just Another Hand;h;4|Just Me Again Down Here;h;4|K2D;s;12345678|Kablammo;d;4|Kadwa;S;47|Kaisei Decol;S;457|Kaisei HarunoUmi;S;457|Kaisei Opti;S;457|Kaisei Tokumin;S;4578|Kalam;h;347|Kalnia;S;1234567|Kalnia Glaze;d;1234567|Kameron;S;4567|Kanchenjunga;s;4567|Kanit;s;123456789|Kantumruy Pro;s;1234567|Kapakana;h;34|Karantina;d;347|Karla;s;2345678|Karla Tamil Inclined;s;47|Karla Tamil Upright;s;47|Karma;S;34567|Katibeh;d;4|Kaushan Script;h;4|Kavivanar;h;4|Kavoon;d;4|Kay Pho Du;S;4567|Kdam Thmor Pro;s;4|Keania One;d;4|Kedebideri;s;456789|Kelly Slab;d;4|Kenia;d;4|Khand;s;34567|Khmer;s;4|Khula;s;34678|Kings;h;4|Kirang Haerang;d;4|Kite One;s;4|Kiwi Maru;S;345|Klee One;h;46|Knewave;d;4|KoHo;s;234567|Kodchasan;s;234567|Kode Mono;m;4567|Koh Santepheap;S;13479|Kolker Brush;h;4|Konkhmer Sleokchher;d;4|Kosugi;s;4|Kosugi Maru;s;4|Kotta One;S;4|Koulen;d;4|Kranky;d;4|Kreon;S;34567|Kristi;h;4|Krona One;s;4|Krub;s;234567|Kufam;s;456789|Kulim Park;s;23467|Kumar One;d;4|Kumar One Outline;d;4|Kumbh Sans;s;123456789|Kurale;S;4|LXGW Marker Gothic;s;4|LXGW WenKai Mono TC;m;347|LXGW WenKai TC;h;347|La Belle Aurore;h;4|Labrada;S;123456789|Lacquer;d;4|Laila;S;34567|Lakki Reddy;h;4|Lalezar;s;4|Lancelot;d;4|Langar;d;4|Lateef;S;2345678|Lato;s;13479|Lavishly Yours;h;4|League Gothic;s;4|League Script;h;4|League Spartan;s;123456789|Leckerli One;h;4|Ledger;S;4|Lekton;m;47|Lemon;d;4|Lemonada;d;34567|Lexend;s;123456789|Lexend Deca;s;123456789|Lexend Exa;s;123456789|Lexend Giga;s;123456789|Lexend Mega;s;123456789|Lexend Peta;s;123456789|Lexend Tera;s;123456789|Lexend Zetta;s;123456789|Libertinus Keyboard;d;4|Libertinus Math;d;4|Libertinus Mono;m;4|Libertinus Sans;s;47|Libertinus Serif;S;467|Libertinus Serif Display;d;4|Libre Barcode 128;d;4|Libre Barcode 128 Text;d;4|Libre Barcode 39;d;4|Libre Barcode 39 Extended;d;4|Libre Barcode 39 Extended Text;d;4|Libre Barcode 39 Text;d;4|Libre Barcode EAN13 Text;d;4|Libre Baskerville;S;4567|Libre Bodoni;S;4567|Libre Caslon Display;S;4|Libre Caslon Text;S;47|Libre Franklin;s;123456789|Licorice;h;4|Life Savers;d;478|Lilex;m;1234567|Lilita One;d;4|Lily Script One;d;4|Limelight;d;4|Linden Hill;S;4|Linefont;d;123456789|Lisu Bosa;S;23456789|Liter;s;4|Literata;S;23456789|Liu Jian Mao Cao;h;4|Livvic;s;12345679|Lobster;d;4|Lobster Two;d;47|Londrina Outline;d;4|Londrina Shadow;d;4|Londrina Sketch;d;4|Londrina Solid;d;1349|Long Cang;h;4|Lora;S;4567|Love Light;h;4|Love Ya Like A Sister;d;4|Loved by the King;h;4|Lovers Quarrel;h;4|Luckiest Guy;d;4|Lugrasimo;h;4|Lumanosimo;h;4|Lunasima;s;47|Lusitana;S;47|Lustria;S;4|Luxurious Roman;d;4|Luxurious Script;h;4|M PLUS 1;s;123456789|M PLUS 1 Code;m;1234567|M PLUS 1p;s;1345789|M PLUS 2;s;123456789|M PLUS Code Latin;s;1234567|M PLUS Rounded 1c;s;1345789|Ma Shan Zheng;h;4|Macondo;d;4|Macondo Swash Caps;d;4|Mada;s;23456789|Madimi One;s;4|Magra;s;47|Maiden Orange;S;4|Maitree;S;234567|Major Mono Display;m;4|Mako;s;4|Mali;h;234567|Mallanna;s;4|Maname;S;4|Mandali;s;4|Manjari;s;147|Manrope;s;2345678|Mansalva;h;4|Manuale;S;345678|Manufacturing Consent;d;4|Marcellus;S;4|Marcellus SC;S;4|Marck Script;h;4|Margarine;d;4|Marhey;d;34567|Markazi Text;S;4567|Marko One;S;4|Marmelad;s;4|Martel;S;2346789|Martel Sans;s;2346789|Martian Mono;m;12345678|Marvel;s;47|Matangi;s;3456789|Mate;S;4|Mate SC;S;4|Matemasie;s;4|Maven Pro;s;456789|McLaren;d;4|Mea Culpa;h;4|Meddon;h;4|MedievalSharp;d;4|Medula One;d;4|Meera Inimai;s;4|Megrim;d;4|Meie Script;h;4|Menbere;s;1234567|Meow Script;h;4|Merienda;h;3456789|Merriweather;S;3456789|Merriweather Sans;s;345678|Metal;d;4|Metal Mania;d;4|Metamorphous;d;4|Metrophobic;s;4|Michroma;s;4|Micro 5;d;4|Micro 5 Charted;d;4|Milonga;d;4|Miltonian;d;4|Miltonian Tattoo;d;4|Mina;s;47|Mingzat;s;4|Miniver;d;4|Miriam Libre;s;4567|Mirza;S;4567|Miss Fajardose;h;4|Mitr;s;234567|Mochiy Pop One;s;4|Mochiy Pop P One;s;4|Modak;d;4|Modern Antiqua;d;4|Moderustic;s;345678|Mogra;d;4|Mohave;s;34567|Moirai One;d;4|Molengo;s;4|Molle;h;4|Momo Signature;s;4|Momo Trust Display;s;4|Momo Trust Sans;s;2345678|Mona Sans;s;23456789|Monda;s;4567|Monofett;m;4|Monomakh;d;4|Monomaniac One;s;4|Monoton;d;4|Monsieur La Doulaise;h;4|Montaga;S;4|Montagu Slab;S;1234567|MonteCarlo;h;4|Montez;h;4|Montserrat;s;123456789|Montserrat Alternates;s;123456789|Montserrat Underline;s;123456789|Moo Lah Lah;d;4|Mooli;s;4|Moon Dance;h;4|Moul;d;4|Moulpali;s;4|Mountains of Christmas;d;47|Mouse Memoirs;s;4|Mozilla Headline;s;234567|Mozilla Text;s;234567|Mr Bedfort;h;4|Mr Dafoe;h;4|Mr De Haviland;h;4|Mrs Saint Delafield;h;4|Mrs Sheppards;h;4|Ms Madi;h;4|Mukta;s;2345678|Mukta Mahee;s;2345678|Mukta Malar;s;2345678|Mukta Vaani;s;2345678|Mulish;s;23456789|Murecho;s;123456789|MuseoModerno;d;123456789|My Soul;h;4|Mynerve;h;4|Mystery Quest;d;4|NTR;s;4|Nabla;d;4|Namdhinggo;S;45678|Nanum Brush Script;h;4|Nanum Gothic;s;478|Nanum Gothic Coding;h;47|Nanum Myeongjo;S;478|Nanum Pen Script;h;4|Narnoor;s;45678|Nata Sans;s;123456789|National Park;s;2345678|Neonderthaw;h;4|Nerko One;h;4|Neucha;h;4|Neuton;S;23478|New Amsterdam;s;4|New Rocker;d;4|New Tegomin;S;4|News Cycle;s;47|Newsreader;S;2345678|Niconne;h;4|Niramit;s;234567|Nixie One;d;4|Nobile;s;457|Nokora;s;123456789|Norican;h;4|Nosifer;d;4|Notable;s;4|Nothing You Could Do;h;4|Noticia Text;S;47|Noto Color Emoji;s;4|Noto Emoji;s;34567|Noto Kufi Arabic;s;123456789|Noto Music;s;4|Noto Naskh Arabic;S;4567|Noto Nastaliq Urdu;S;4567|Noto Rashi Hebrew;S;123456789|Noto Sans;s;123456789|Noto Sans Adlam;s;4567|Noto Sans Adlam Unjoined;s;4567|Noto Sans Anatolian Hieroglyphs;s;4|Noto Sans Arabic;s;123456789|Noto Sans Armenian;s;123456789|Noto Sans Avestan;s;4|Noto Sans Balinese;s;4567|Noto Sans Bamum;s;4567|Noto Sans Bassa Vah;s;4567|Noto Sans Batak;s;4|Noto Sans Bengali;s;123456789|Noto Sans Bhaiksuki;s;4|Noto Sans Brahmi;s;4|Noto Sans Buginese;s;4|Noto Sans Buhid;s;4|Noto Sans Canadian Aboriginal;s;123456789|Noto Sans Carian;s;4|Noto Sans Caucasian Albanian;s;4|Noto Sans Chakma;s;4|Noto Sans Cham;s;123456789|Noto Sans Cherokee;s;123456789|Noto Sans Chorasmian;s;4|Noto Sans Coptic;s;4|Noto Sans Cuneiform;s;4|Noto Sans Cypriot;s;4|Noto Sans Cypro Minoan;s;4|Noto Sans Deseret;s;4|Noto Sans Devanagari;s;123456789|Noto Sans Display;s;123456789|Noto Sans Duployan;s;47|Noto Sans Egyptian Hieroglyphs;s;4|Noto Sans Elbasan;s;4|Noto Sans Elymaic;s;4|Noto Sans Ethiopic;s;123456789|Noto Sans Georgian;s;123456789|Noto Sans Glagolitic;s;4|Noto Sans Gothic;s;4|Noto Sans Grantha;s;4|Noto Sans Gujarati;s;123456789|Noto Sans Gunjala Gondi;s;4567|Noto Sans Gurmukhi;s;123456789|Noto Sans HK;s;123456789|Noto Sans Hanifi Rohingya;s;4567|Noto Sans Hanunoo;s;4|Noto Sans Hatran;s;4|Noto Sans Hebrew;s;123456789|Noto Sans Imperial Aramaic;s;4|Noto Sans Indic Siyaq Numbers;s;4|Noto Sans Inscriptional Pahlavi;s;4|Noto Sans Inscriptional Parthian;s;4|Noto Sans JP;s;123456789|Noto Sans Javanese;s;4567|Noto Sans KR;s;123456789|Noto Sans Kaithi;s;4|Noto Sans Kannada;s;123456789|Noto Sans Kawi;s;4567|Noto Sans Kayah Li;s;4567|Noto Sans Kharoshthi;s;4|Noto Sans Khmer;s;123456789|Noto Sans Khojki;s;4|Noto Sans Khudawadi;s;4|Noto Sans Lao;s;123456789|Noto Sans Lao Looped;s;123456789|Noto Sans Lepcha;s;4|Noto Sans Limbu;s;4|Noto Sans Linear A;s;4|Noto Sans Linear B;s;4|Noto Sans Lisu;s;4567|Noto Sans Lycian;s;4|Noto Sans Lydian;s;4|Noto Sans Mahajani;s;4|Noto Sans Malayalam;s;123456789|Noto Sans Mandaic;s;4|Noto Sans Manichaean;s;4|Noto Sans Marchen;s;4|Noto Sans Masaram Gondi;s;4|Noto Sans Math;s;4|Noto Sans Mayan Numerals;s;4|Noto Sans Medefaidrin;s;4567|Noto Sans Meetei Mayek;s;123456789|Noto Sans Mende Kikakui;s;4|Noto Sans Meroitic;s;4|Noto Sans Miao;s;4|Noto Sans Modi;s;4|Noto Sans Mongolian;s;4|Noto Sans Mono;s;123456789|Noto Sans Mro;s;4|Noto Sans Multani;s;4|Noto Sans Myanmar;s;123456789|Noto Sans NKo;s;4|Noto Sans NKo Unjoined;s;4567|Noto Sans Nabataean;s;4|Noto Sans Nag Mundari;s;4567|Noto Sans Nandinagari;s;4|Noto Sans New Tai Lue;s;4567|Noto Sans Newa;s;4|Noto Sans Nushu;s;4|Noto Sans Ogham;s;4|Noto Sans Ol Chiki;s;4567|Noto Sans Old Hungarian;s;4|Noto Sans Old Italic;s;4|Noto Sans Old North Arabian;s;4|Noto Sans Old Permic;s;4|Noto Sans Old Persian;s;4|Noto Sans Old Sogdian;s;4|Noto Sans Old South Arabian;s;4|Noto Sans Old Turkic;s;4|Noto Sans Oriya;s;123456789|Noto Sans Osage;s;4|Noto Sans Osmanya;s;4|Noto Sans Pahawh Hmong;s;4|Noto Sans Palmyrene;s;4|Noto Sans Pau Cin Hau;s;4|Noto Sans PhagsPa;s;4|Noto Sans Phoenician;s;4|Noto Sans Psalter Pahlavi;s;4|Noto Sans Rejang;s;4|Noto Sans Runic;s;4|Noto Sans SC;s;123456789|Noto Sans Samaritan;s;4|Noto Sans Saurashtra;s;4|Noto Sans Sharada;s;4|Noto Sans Shavian;s;4|Noto Sans Siddham;s;4|Noto Sans SignWriting;s;4|Noto Sans Sinhala;s;123456789|Noto Sans Sogdian;s;4|Noto Sans Sora Sompeng;s;4567|Noto Sans Soyombo;s;4|Noto Sans Sundanese;s;4567|Noto Sans Sunuwar;s;4|Noto Sans Syloti Nagri;s;4|Noto Sans Symbols;s;123456789|Noto Sans Symbols 2;s;4|Noto Sans Syriac;s;123456789|Noto Sans Syriac Eastern;s;123456789|Noto Sans Syriac Western;s;123456789|Noto Sans TC;s;123456789|Noto Sans Tagalog;s;4|Noto Sans Tagbanwa;s;4|Noto Sans Tai Le;s;4|Noto Sans Tai Tham;s;4567|Noto Sans Tai Viet;s;4|Noto Sans Takri;s;4|Noto Sans Tamil;s;123456789|Noto Sans Tamil Supplement;s;4|Noto Sans Tangsa;s;4567|Noto Sans Telugu;s;123456789|Noto Sans Thaana;s;123456789|Noto Sans Thai;s;123456789|Noto Sans Thai Looped;s;123456789|Noto Sans Tifinagh;s;4|Noto Sans Tirhuta;s;4|Noto Sans Ugaritic;s;4|Noto Sans Vai;s;4|Noto Sans Vithkuqi;s;4567|Noto Sans Wancho;s;4|Noto Sans Warang Citi;s;4|Noto Sans Yi;s;4|Noto Sans Zanabazar Square;s;4|Noto Serif;S;123456789|Noto Serif Ahom;S;4|Noto Serif Armenian;S;123456789|Noto Serif Balinese;S;4|Noto Serif Bengali;S;123456789|Noto Serif Devanagari;S;123456789|Noto Serif Display;S;123456789|Noto Serif Dives Akuru;S;4|Noto Serif Dogra;S;4|Noto Serif Ethiopic;S;123456789|Noto Serif Georgian;S;123456789|Noto Serif Grantha;S;4|Noto Serif Gujarati;S;123456789|Noto Serif Gurmukhi;S;123456789|Noto Serif HK;S;23456789|Noto Serif Hebrew;S;123456789|Noto Serif Hentaigana;S;23456789|Noto Serif JP;S;23456789|Noto Serif KR;S;23456789|Noto Serif Kannada;S;123456789|Noto Serif Khitan Small Script;S;4|Noto Serif Khmer;S;123456789|Noto Serif Khojki;S;4567|Noto Serif Lao;S;123456789|Noto Serif Makasar;S;4|Noto Serif Malayalam;S;123456789|Noto Serif Myanmar;S;123456789|Noto Serif NP Hmong;S;4567|Noto Serif Old Uyghur;S;4|Noto Serif Oriya;S;4567|Noto Serif Ottoman Siyaq;S;4|Noto Serif SC;S;23456789|Noto Serif Sinhala;S;123456789|Noto Serif TC;S;23456789|Noto Serif Tamil;S;123456789|Noto Serif Tangut;S;4|Noto Serif Telugu;S;123456789|Noto Serif Thai;S;123456789|Noto Serif Tibetan;S;123456789|Noto Serif Todhri;S;4|Noto Serif Toto;S;4567|Noto Serif Vithkuqi;S;4567|Noto Serif Yezidi;S;4567|Noto Traditional Nushu;s;34567|Noto Znamenny Musical Notation;s;4|Nova Cut;d;4|Nova Flat;d;4|Nova Mono;m;4|Nova Oval;d;4|Nova Round;d;4|Nova Script;d;4|Nova Slim;d;4|Nova Square;d;4|Numans;s;4|Nunito;s;23456789|Nunito Sans;s;23456789|Nuosu SIL;s;4|Odibee Sans;d;4|Odor Mean Chey;S;4|Offside;d;4|Oi;d;4|Ojuju;s;2345678|Old Standard TT;S;47|Oldenburg;d;4|Ole;h;4|Oleo Script;d;47|Oleo Script Swash Caps;d;47|Onest;s;123456789|Oooh Baby;h;4|Open Sans;s;345678|Oranienbaum;S;4|Orbit;s;4|Orbitron;s;456789|Oregano;d;4|Orelega One;d;4|Orienta;s;4|Original Surfer;d;4|Oswald;s;234567|Outfit;s;123456789|Over the Rainbow;h;4|Overlock;d;479|Overlock SC;d;4|Overpass;s;123456789|Overpass Mono;m;34567|Ovo;S;4|Oxanium;d;2345678|Oxygen;s;347|Oxygen Mono;m;4|PT Mono;m;4|PT Sans;s;47|PT Sans Caption;s;47|PT Sans Narrow;s;47|PT Serif;S;47|PT Serif Caption;S;4|Pacifico;h;4|Padauk;s;47|Padyakke Expanded One;S;4|Palanquin;s;1234567|Palanquin Dark;s;4567|Palette Mosaic;d;4|Pangolin;h;4|Paprika;d;4|Parastoo;S;4567|Parisienne;h;4|Parkinsans;s;345678|Passero One;d;4|Passion One;d;479|Passions Conflict;h;4|Pathway Extreme;s;123456789|Pathway Gothic One;s;4|Patrick Hand;h;4|Patrick Hand SC;h;4|Pattaya;s;4|Patua One;d;4|Pavanam;s;4|Paytone One;s;4|Peddana;S;4|Peralta;S;4|Permanent Marker;h;4|Petemoss;h;4|Petit Formal Script;h;4|Petrona;S;123456789|Phetsarath;s;47|Philosopher;s;47|Phudu;d;3456789|Piazzolla;S;123456789|Piedra;d;4|Pinyon Script;h;4|Pirata One;d;4|Pixelify Sans;d;4567|Plaster;d;4|Platypi;S;345678|Play;s;47|Playball;d;4|Playfair;S;3456789|Playfair Display;S;456789|Playfair Display SC;S;479|Playpen Sans;h;12345678|Playpen Sans Arabic;h;12345678|Playpen Sans Deva;h;12345678|Playpen Sans Hebrew;h;12345678|Playpen Sans Thai;h;12345678|Playwrite AR;h;1234|Playwrite AR Guides;h;4|Playwrite AT;h;1234|Playwrite AT Guides;h;4|Playwrite AU NSW;h;1234|Playwrite AU NSW Guides;h;4|Playwrite AU QLD;h;1234|Playwrite AU QLD Guides;h;4|Playwrite AU SA;h;1234|Playwrite AU SA Guides;h;4|Playwrite AU TAS;h;1234|Playwrite AU TAS Guides;h;4|Playwrite AU VIC;h;1234|Playwrite AU VIC Guides;h;4|Playwrite BE VLG;h;1234|Playwrite BE VLG Guides;h;4|Playwrite BE WAL;h;1234|Playwrite BE WAL Guides;h;4|Playwrite BR;h;1234|Playwrite BR Guides;h;4|Playwrite CA;h;1234|Playwrite CA Guides;h;4|Playwrite CL;h;1234|Playwrite CL Guides;h;4|Playwrite CO;h;1234|Playwrite CO Guides;h;4|Playwrite CU;h;1234|Playwrite CU Guides;h;4|Playwrite CZ;h;1234|Playwrite CZ Guides;h;4|Playwrite DE Grund;h;1234|Playwrite DE Grund Guides;h;4|Playwrite DE LA;h;1234|Playwrite DE LA Guides;h;4|Playwrite DE SAS;h;1234|Playwrite DE SAS Guides;h;4|Playwrite DE VA;h;1234|Playwrite DE VA Guides;h;4|Playwrite DK Loopet;h;1234|Playwrite DK Loopet Guides;h;4|Playwrite DK Uloopet;h;1234|Playwrite DK Uloopet Guides;h;4|Playwrite ES;h;1234|Playwrite ES Deco;h;1234|Playwrite ES Deco Guides;h;4|Playwrite ES Guides;h;4|Playwrite FR Moderne;h;1234|Playwrite FR Moderne Guides;h;4|Playwrite FR Trad;h;1234|Playwrite FR Trad Guides;h;4|Playwrite GB J;h;1234|Playwrite GB J Guides;h;4|Playwrite GB S;h;1234|Playwrite GB S Guides;h;4|Playwrite HR;h;1234|Playwrite HR Guides;h;4|Playwrite HR Lijeva;h;1234|Playwrite HR Lijeva Guides;h;4|Playwrite HU;h;1234|Playwrite HU Guides;h;4|Playwrite ID;h;1234|Playwrite ID Guides;h;4|Playwrite IE;h;1234|Playwrite IE Guides;h;4|Playwrite IN;h;1234|Playwrite IN Guides;h;4|Playwrite IS;h;1234|Playwrite IS Guides;h;4|Playwrite IT Moderna;h;1234|Playwrite IT Moderna Guides;h;4|Playwrite IT Trad;h;1234|Playwrite IT Trad Guides;h;4|Playwrite MX;h;1234|Playwrite MX Guides;h;4|Playwrite NG Modern;h;1234|Playwrite NG Modern Guides;h;4|Playwrite NL;h;1234|Playwrite NL Guides;h;4|Playwrite NO;h;1234|Playwrite NO Guides;h;4|Playwrite NZ;h;1234|Playwrite NZ Guides;h;4|Playwrite PE;h;1234|Playwrite PE Guides;h;4|Playwrite PL;h;1234|Playwrite PL Guides;h;4|Playwrite PT;h;1234|Playwrite PT Guides;h;4|Playwrite RO;h;1234|Playwrite RO Guides;h;4|Playwrite SK;h;1234|Playwrite SK Guides;h;4|Playwrite TZ;h;1234|Playwrite TZ Guides;h;4|Playwrite US Modern;h;1234|Playwrite US Modern Guides;h;4|Playwrite US Trad;h;1234|Playwrite US Trad Guides;h;4|Playwrite VN;h;1234|Playwrite VN Guides;h;4|Playwrite ZA;h;1234|Playwrite ZA Guides;h;4|Plus Jakarta Sans;s;2345678|Pochaevsk;d;4|Podkova;S;45678|Poetsen One;d;4|Poiret One;d;4|Poller One;d;4|Poltawski Nowy;S;4567|Poly;S;4|Pompiere;d;4|Ponnala;d;4|Ponomar;d;4|Pontano Sans;s;34567|Poor Story;d;4|Poppins;s;123456789|Port Lligat Sans;s;4|Port Lligat Slab;S;4|Potta One;d;4|Pragati Narrow;s;47|Praise;h;4|Prata;S;4|Preahvihear;s;4|Press Start 2P;d;4|Pridi;S;234567|Princess Sofia;h;4|Prociono;S;4|Prompt;s;123456789|Prosto One;d;4|Protest Guerrilla;d;4|Protest Revolution;d;4|Protest Riot;d;4|Protest Strike;d;4|Proza Libre;s;45678|Public Sans;s;123456789|Puppies Play;h;4|Puritan;s;47|Purple Purse;d;4|Qahiri;s;4|Quando;S;4|Quantico;s;47|Quattrocento;S;47|Quattrocento Sans;s;47|Questrial;s;4|Quicksand;s;34567|Quintessential;h;4|Qwigley;h;4|Qwitcher Grypen;h;47|REM;s;123456789|Racing Sans One;d;4|Radio Canada;s;34567|Radio Canada Big;s;4567|Radley;S;4|Rajdhani;s;34567|Rakkas;d;4|Raleway;s;123456789|Raleway Dots;d;4|Ramabhadra;s;4|Ramaraja;S;4|Rambla;s;47|Rammetto One;d;4|Rampart One;d;4|Ranchers;d;4|Rancho;h;4|Ranga;d;47|Rasa;S;34567|Rationale;s;4|Ravi Prakash;d;4|Readex Pro;s;234567|Recursive;s;3456789|Red Hat Display;s;3456789|Red Hat Mono;m;34567|Red Hat Text;s;34567|Red Rose;d;34567|Redacted;d;4|Redacted Script;d;347|Reddit Mono;m;23456789|Reddit Sans;s;23456789|Reddit Sans Condensed;s;23456789|Redressed;h;4|Reem Kufi;s;4567|Reem Kufi Fun;s;4567|Reem Kufi Ink;s;4|Reenie Beanie;h;4|Reggae One;d;4|Rethink Sans;s;45678|Revalia;d;4|Rhodium Libre;S;4|Ribeye;d;4|Ribeye Marrow;d;4|Righteous;d;4|Risque;d;4|Road Rage;d;4|Roboto;s;123456789|Roboto Condensed;s;123456789|Roboto Flex;s;4|Roboto Mono;m;1234567|Roboto Serif;S;123456789|Roboto Slab;S;123456789|Rochester;h;4|Rock 3D;d;4|Rock Salt;h;4|RocknRoll One;s;4|Rokkitt;S;123456789|Romanesco;h;4|Ropa Sans;s;4|Rosario;s;34567|Rosarivo;S;4|Rouge Script;h;4|Rowdies;d;347|Rozha One;S;4|Rubik;s;3456789|Rubik 80s Fade;d;4|Rubik Beastly;d;4|Rubik Broken Fax;d;4|Rubik Bubbles;d;4|Rubik Burned;d;4|Rubik Dirt;d;4|Rubik Distressed;d;4|Rubik Doodle Shadow;d;4|Rubik Doodle Triangles;d;4|Rubik Gemstones;d;4|Rubik Glitch;d;4|Rubik Glitch Pop;d;4|Rubik Iso;d;4|Rubik Lines;d;4|Rubik Maps;d;4|Rubik Marker Hatch;d;4|Rubik Maze;d;4|Rubik Microbe;d;4|Rubik Mono One;s;4|Rubik Moonrocks;d;4|Rubik Pixels;d;4|Rubik Puddles;d;4|Rubik Scribble;d;4|Rubik Spray Paint;d;4|Rubik Storm;d;4|Rubik Vinyl;d;4|Rubik Wet Paint;d;4|Ruda;s;456789|Rufina;S;47|Ruge Boogie;h;4|Ruluko;s;4|Rum Raisin;s;4|Ruslan Display;d;4|Russo One;s;4|Ruthie;h;4|Ruwudu;S;4567|Rye;d;4|STIX Two Text;S;4567|SUSE;s;123456789|SUSE Mono;s;12345678|Sacramento;h;4|Sahitya;S;47|Sail;d;4|Saira;s;123456789|Saira Condensed;s;123456789|Saira Extra Condensed;s;123456789|Saira Semi Condensed;s;123456789|Saira Stencil One;d;4|Salsa;d;4|Sanchez;S;4|Sancreek;d;4|Sankofa Display;s;4|Sansation;s;347|Sansita;s;4789|Sansita Swashed;d;3456789|Sarabun;s;12345678|Sarala;s;47|Sarina;d;4|Sarpanch;s;456789|Sassy Frass;h;4|Satisfy;h;4|Savate;s;23456789|Sawarabi Gothic;s;4|Sawarabi Mincho;S;4|Scada;s;47|Scheherazade New;S;4567|Schibsted Grotesk;s;456789|Schoolbell;h;4|Science Gothic;s;123456789|Scope One;S;4|Seaweed Script;d;4|Secular One;s;4|Sedan;S;4|Sedan SC;S;4|Sedgwick Ave;h;4|Sedgwick Ave Display;h;4|Sekuya;d;4|Sen;s;45678|Send Flowers;h;4|Sevillana;d;4|Seymour One;s;4|Shadows Into Light;h;4|Shadows Into Light Two;h;4|Shafarik;d;4|Shalimar;h;4|Shantell Sans;d;345678|Shanti;s;4|Share;s;47|Share Tech;s;4|Share Tech Mono;m;4|Shippori Antique;s;4|Shippori Antique B1;s;4|Shippori Mincho;S;45678|Shippori Mincho B1;S;45678|Shizuru;d;4|Shojumaru;d;4|Short Stack;h;4|Shrikhand;d;4|Siemreap;s;4|Sigmar;d;4|Sigmar One;d;4|Signika;s;34567|Signika Negative;s;34567|Silkscreen;d;47|Simonetta;d;49|Single Day;d;4|Sintony;s;47|Sirin Stencil;d;4|Sirivennela;s;4|Six Caps;s;4|Sixtyfour;m;4|Sixtyfour Convergence;m;4|Skranji;d;47|Slabo 13px;S;4|Slabo 27px;S;4|Slackey;d;4|Slackside One;h;4|Smokum;d;4|Smooch;h;4|Smooch Sans;s;123456789|Smythe;d;4|Sniglet;d;48|Snippet;s;4|Snowburst One;d;4|Sofadi One;d;4|Sofia;h;4|Sofia Sans;s;123456789|Sofia Sans Condensed;s;123456789|Sofia Sans Extra Condensed;s;123456789|Sofia Sans Semi Condensed;s;123456789|Solitreo;h;4|Solway;S;34578|Sometype Mono;m;4567|Song Myung;S;4|Sono;s;2345678|Sonsie One;d;4|Sora;s;12345678|Sorts Mill Goudy;S;4|Sour Gummy;s;123456789|Source Code Pro;m;23456789|Source Sans 3;s;23456789|Source Serif 4;S;23456789|Space Grotesk;s;34567|Space Mono;m;47|Special Elite;d;4|Special Gothic;s;4567|Special Gothic Condensed One;s;4|Special Gothic Expanded One;s;4|Spectral;S;2345678|Spectral SC;S;2345678|Spicy Rice;d;4|Spinnaker;s;4|Spirax;d;4|Splash;h;4|Spline Sans;s;34567|Spline Sans Mono;m;34567|Squada One;d;4|Square Peg;h;4|Sree Krushnadevaraya;S;4|Sriracha;h;4|Srisakdi;d;47|Staatliches;d;4|Stack Sans Headline;s;234567|Stack Sans Notch;s;234567|Stack Sans Text;s;234567|Stalemate;h;4|Stalinist One;d;4|Stardos Stencil;d;47|Stick;s;4|Stick No Bills;s;2345678|Stint Ultra Condensed;S;4|Stint Ultra Expanded;S;4|Stoke;S;34|Story Script;s;4|Strait;s;4|Style Script;h;4|Stylish;s;4|Sue Ellen Francisco;h;4|Suez One;S;4|Sulphur Point;s;347|Sumana;S;47|Sunflower;s;357|Sunshiney;h;4|Supermercado One;d;4|Sura;S;47|Suranna;S;4|Suravaram;S;4|Suwannaphum;S;13479|Swanky and Moo Moo;h;4|Syncopate;s;47|Syne;s;45678|Syne Mono;m;4|Syne Tactile;d;4|TASA Explorer;s;45678|TASA Orbiter;s;45678|Tac One;s;4|Tagesschrift;d;4|Tai Heritage Pro;S;47|Tajawal;s;2345789|Tangerine;h;47|Tapestry;h;4|Taprom;d;4|Tauri;s;4|Taviraj;S;123456789|Teachers;s;45678|Teko;s;34567|Tektur;d;456789|Telex;s;4|Tenali Ramakrishna;s;4|Tenor Sans;s;4|Text Me One;s;4|Texturina;S;123456789|Thasadith;s;47|The Girl Next Door;h;4|The Nautigal;h;47|Tienne;S;479|TikTok Sans;s;3456789|Tillana;d;45678|Tilt Neon;d;4|Tilt Prism;d;4|Tilt Warp;d;4|Timmana;s;4|Tinos;S;47|Tiny5;s;4|Tiro Bangla;S;4|Tiro Devanagari Hindi;S;4|Tiro Devanagari Marathi;S;4|Tiro Devanagari Sanskrit;S;4|Tiro Gurmukhi;S;4|Tiro Kannada;S;4|Tiro Tamil;S;4|Tiro Telugu;S;4|Tirra;s;456789|Titan One;d;4|Titillium Web;s;234679|Tomorrow;s;123456789|Tourney;d;123456789|Trade Winds;d;4|Train One;d;4|Triodion;d;4|Trirong;S;123456789|Trispace;s;12345678|Trocchi;S;4|Trochut;d;47|Truculenta;s;123456789|Trykker;S;4|Tsukimi Rounded;s;34567|Tuffy;s;47|Tulpen One;d;4|Turret Road;d;234578|Twinkle Star;h;4|Ubuntu;s;3457|Ubuntu Condensed;s;4|Ubuntu Mono;m;47|Ubuntu Sans;s;12345678|Ubuntu Sans Mono;m;4567|Uchen;S;4|Ultra;S;4|Unbounded;s;23456789|Uncial Antiqua;d;4|Underdog;d;4|Unica One;d;4|UnifrakturCook;d;7|UnifrakturMaguntia;d;4|Unkempt;d;47|Unlock;d;4|Unna;S;47|UoqMunThenKhung;S;4|Updock;h;4|Urbanist;s;123456789|VT323;m;4|Vampiro One;d;4|Varela;s;4|Varela Round;s;4|Varta;s;34567|Vast Shadow;S;4|Vazirmatn;s;123456789|Vend Sans;s;34567|Vesper Libre;S;4579|Viaoda Libre;d;4|Vibes;d;4|Vibur;h;4|Victor Mono;m;1234567|Vidaloka;S;4|Viga;s;4|Vina Sans;d;4|Voces;s;4|Volkhov;S;47|Vollkorn;S;456789|Vollkorn SC;S;4679|Voltaire;s;4|Vujahday Script;h;4|WDXL Lubrifont JP N;s;4|WDXL Lubrifont SC;s;4|WDXL Lubrifont TC;s;4|Waiting for the Sunrise;h;4|Wallpoet;d;4|Walter Turncoat;h;4|Warnes;d;4|Water Brush;h;4|Waterfall;h;4|Wavefont;d;123456789|Wellfleet;S;4|Wendy One;s;4|Whisper;h;4|WindSong;h;45|Winky Rough;s;3456789|Winky Sans;s;3456789|Wire One;s;4|Wittgenstein;S;456789|Wix Madefor Display;s;45678|Wix Madefor Text;s;45678|Work Sans;s;123456789|Workbench;m;4|Xanh Mono;m;4|Yaldevi;s;234567|Yanone Kaffeesatz;s;234567|Yantramanav;s;134579|Yarndings 12;d;4|Yarndings 12 Charted;d;4|Yarndings 20;d;4|Yarndings 20 Charted;d;4|Yatra One;d;4|Yellowtail;h;4|Yeon Sung;d;4|Yeseva One;d;4|Yesteryear;h;4|Yomogi;h;4|Young Serif;S;4|Yrsa;S;34567|Ysabeau;s;123456789|Ysabeau Infant;s;123456789|Ysabeau Office;s;123456789|Ysabeau SC;s;123456789|Yuji Boku;S;4|Yuji Hentaigana Akari;h;4|Yuji Hentaigana Akebono;h;4|Yuji Mai;S;4|Yuji Syuku;S;4|Yusei Magic;s;4|ZCOOL KuaiLe;s;4|ZCOOL QingKe HuangYou;s;4|ZCOOL XiaoWei;s;4|Zain;s;234789|Zalando Sans;s;23456789|Zalando Sans Expanded;s;23456789|Zalando Sans SemiExpanded;s;23456789|Zen Antique;S;4|Zen Antique Soft;S;4|Zen Dots;d;4|Zen Kaku Gothic Antique;s;34579|Zen Kaku Gothic New;s;34579|Zen Kurenaido;s;4|Zen Loop;d;4|Zen Maru Gothic;s;34579|Zen Old Mincho;S;45679|Zen Tokyo Zoo;d;4|Zeyada;h;4|Zhi Mang Xing;h;4|Zilla Slab;S;34567|Zilla Slab Highlight;S;47".split('|').map(r=>{const[f,c,w]=r.split(';');return{f,c,w:[...w].map(d=>+d*100)}});
+const BYNAME=new Map(FONTS.map(x=>[x.f.toLowerCase(),x]));
+const FAVS=["Inter","Roboto","Poppins","Montserrat","Nunito","Fredoka","Baloo 2","Lilita One","Bebas Neue","Archivo Black","Anton","Bangers","Luckiest Guy","Patrick Hand","Caveat","Permanent Marker","Playfair Display","DM Serif Display","Roboto Slab","Space Grotesk","Noto Sans JP","M PLUS Rounded 1c","Zen Maru Gothic","Open Sans"];
+const cleanName=n=>String(n).replace(/[^A-Za-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const fontInfo=name=>BYNAME.get(name.toLowerCase())||{f:cleanName(name),c:'',w:[400,700],custom:true};
+const stack=f=>`"${cleanName(f)}", "Noto Sans JP", sans-serif`;
+const cssUrl=(f,w)=>{const info=fontInfo(f),fam=encodeURIComponent(info.f).replace(/%20/g,'+');
+  return 'https://fonts.googleapis.com/css2?family='+fam+((info.w.length===1&&w===400)?'':':wght@'+w)+'&display=block'};
+const links=new Map();
+function ensureCss(href){
+  if(links.has(href))return links.get(href);
+  const l=document.createElement('link');l.rel='stylesheet';l.href=href;
+  const p=new Promise(r=>{l.onload=()=>r(true);l.onerror=()=>r(false)});
+  document.head.appendChild(l);links.set(href,p);return p;
+}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(false),ms))]);
+async function loadFont(f,w,text){
+  const ok=await withTimeout(ensureCss(cssUrl(f,w)),10000);
+  try{await withTimeout(document.fonts.load(`${w} 32px "${cleanName(f)}"`,text||'AaBb'),10000)}catch(e){}
+  return ok;
+}
+async function loadAll(s){
+  const t=allText(s).slice(0,4000);
+  const r=await Promise.all([loadFont(s.hf,s.hw,s.title+s.freeText),loadFont(s.cf,s.cw,t),
+    document.fonts.load('400 16px "Noto Sans JP"',t).catch(()=>{}),document.fonts.load('700 16px "Noto Sans JP"',t).catch(()=>{})]);
+  return r[0]&&r[1];
+}
+
+/* ---------- font pickers ---------- */
+const pick={h:{f:'Archivo Black',w:400},c:{f:'Inter',w:500}};
+function makePicker(root,key){
+  const lab=root.dataset.label,id='fp'+key;
+  root.innerHTML=`<span class="lab" id="${id}L">${lab}</span>
+   <div class="fprow"><button type="button" class="fbtn" aria-expanded="false" aria-labelledby="${id}L ${id}N"><span class="fname" id="${id}N"></span><span class="hint">Change</span></button>
+   <select aria-label="${lab} weight"></select></div>
+   <div class="fpanel" hidden><input type="search" placeholder="Search ${FONTS.length.toLocaleString()} Google Fonts" aria-label="Search fonts">
+   <div class="chips">${['','s','S','d','h','m'].map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===''}">${c?CAT[c]:'All'}</button>`).join('')}</div>
+   <ul class="flist" role="listbox" aria-label="${lab}"></ul></div>`;
+  const btn=root.querySelector('.fbtn'),nm=root.querySelector('.fname'),sel=root.querySelector('select'),panel=root.querySelector('.fpanel'),
+        q=root.querySelector('input'),ul=root.querySelector('ul');
+  let cat='';
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const f=e.target.dataset.f;ensureCss('https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+'&text='+encodeURIComponent(f));io.unobserve(e.target)}}),{root:ul});
+  function syncBtn(){
+    const p=pick[key],info=fontInfo(p.f);nm.textContent=info.f;nm.style.fontFamily=stack(info.f);nm.style.fontWeight=p.w;
+    sel.innerHTML='';info.w.forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent=({100:'Thin',200:'Extra light',300:'Light',400:'Regular',500:'Medium',600:'Semibold',700:'Bold',800:'Extra bold',900:'Black'})[w]||w;sel.appendChild(o)});
+    if(!info.w.includes(p.w))p.w=info.w.includes(400)?400:info.w[0];sel.value=p.w;
+    loadFont(info.f,p.w).then(()=>schedule());
+  }
+  let res=[],shown=0;
+  const sentinel=document.createElement('li');sentinel.className='note';sentinel.setAttribute('aria-hidden','true');sentinel.textContent='Loading more…';
+  const near=()=>shown<res.length&&ul.scrollTop+ul.clientHeight>=ul.scrollHeight-240;
+  ul.addEventListener('scroll',()=>{if(near())render(40)},{passive:true});
+  function item(x){
+    const li=document.createElement('li'),b=document.createElement('button'),s1=document.createElement('span'),s2=document.createElement('small');
+    b.type='button';b.setAttribute('role','option');b.dataset.f=x.f;b.setAttribute('aria-selected',x.f===pick[key].f);
+    s1.className='nm';s1.textContent=x.custom?`Try “${x.f}”`:x.f;if(!x.custom)s1.style.fontFamily=`"${x.f}", sans-serif`;
+    s2.textContent=x.custom?'not in list':CAT[x.c];b.append(s1,s2);li.appendChild(b);if(!x.custom)io.observe(b);return li;
+  }
+  function render(k){
+    sentinel.remove();
+    const end=Math.min(res.length,shown+k),frag=document.createDocumentFragment();
+    for(;shown<end;shown++)frag.appendChild(item(res[shown]));
+    ul.appendChild(frag);
+    if(shown<res.length)ul.appendChild(sentinel);
+  }
+  function list(){
+    const term=q.value.trim().toLowerCase();
+    if(term){
+      const st=x=>x.f.toLowerCase().startsWith(term);
+      res=FONTS.filter(x=>x.f.toLowerCase().includes(term)&&(!cat||x.c===cat));
+      const custom=(!BYNAME.has(term)&&cleanName(q.value))?[{f:cleanName(q.value),c:'',custom:true}]:[];
+      res=res.filter(st).concat(custom,res.filter(x=>!st(x)));
+    }else{
+      const favs=FAVS.map(n=>BYNAME.get(n.toLowerCase())).filter(Boolean),fs=new Set(favs);
+      res=favs.concat(FONTS.filter(x=>!fs.has(x))).filter(x=>!cat||x.c===cat);
+    }
+    ul.innerHTML='';ul.scrollTop=0;io.disconnect();shown=0;
+    if(!res.length){const li=document.createElement('li');li.className='note';li.textContent='No fonts match.';ul.appendChild(li);return}
+    render(24);
+  }
+  function open(v){panel.hidden=!v;btn.setAttribute('aria-expanded',v);if(v){list();q.focus()}}
+  btn.addEventListener('click',()=>open(panel.hidden));
+  q.addEventListener('input',list);
+  q.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);btn.focus()}if(e.key==='Enter'){e.preventDefault();const b=ul.querySelector('button');if(b)b.click()}});
+  root.querySelector('.chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;root.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));list()});
+  ul.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick[key].f=b.dataset.f;syncBtn();open(false);btn.focus();persist()});
+  sel.addEventListener('change',()=>{pick[key].w=+sel.value;syncBtn();persist()});
+  return{sync:syncBtn};
+}
+
+/* ---------- input ---------- */
+function parseWords(raw){
+  const parts=(raw.includes('\n')||!raw.includes(','))?raw.split(/\r?\n/):raw.split(',');
+  const seen=new Set(),out=[];
+  for(let p of parts){p=p.trim().replace(/\s+/g,' ');if(!p)continue;const k=p.toLocaleLowerCase();if(seen.has(k))continue;seen.add(k);out.push(p)}
+  return out;
+}
+function settings(){
+  const n=clamp(parseInt($('n').value)||5,3,9);
+  return {words:parseWords($('words').value),n,count:clamp(parseInt($('count').value)||1,1,500),
+    free:$('free').checked&&n%2===1,freeText:$('freeText').value.trim()||'FREE',
+    layout:document.querySelector('input[name=layout]:checked').value,dpi:+document.querySelector('input[name=q]:checked').value,
+    title:$('title').value.trim(),logo,lp:(document.querySelector('input[name=lp]:checked')||{}).value||'c',ls:clamp(+$('lh').value||50,10,100),seed:$('seed').value.trim()||'bingo',hf:pick.h.f,hw:pick.h.w,cf:pick.c.f,cw:pick.c.w};
+}
+const needed=s=>s.n*s.n-(s.free?1:0);
+const allText=s=>[s.title,s.free?s.freeText:'',...s.words].join(' ');
+
+/* ---------- generation ---------- */
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0}
+function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function generate(s,count=s.count){
+  const cells=s.n*s.n,need=needed(s),mid=(cells-1)/2,rand=mulberry32(hashStr(s.seed));
+  const seen=new Set(),boards=[];let dupes=0;
+  for(let b=0;b<count;b++){
+    let pick,sig,tries=0;
+    do{
+      const idx=s.words.map((_,i)=>i);
+      for(let i=0;i<need;i++){const j=i+Math.floor(rand()*(idx.length-i));[idx[i],idx[j]]=[idx[j],idx[i]]}
+      pick=idx.slice(0,need).map(i=>s.words[i]);if(s.free)pick.splice(mid,0,null);sig=pick.join('\u0001');
+    }while(seen.has(sig)&&++tries<60);
+    if(seen.has(sig))dupes++;seen.add(sig);boards.push(pick);
+  }
+  return {boards,dupes};
+}
+
+/* ---------- layout (points, top-left origin) ---------- */
+function wrap(text,w,s,measure,force){
+  const toks=text.match(TOK)||[],lines=[];let cur='';
+  for(const t of toks){
+    if(/^\s+$/.test(t)){if(cur)cur+=' ';continue}
+    if(measure(cur+t,s)<=w){cur+=t;continue}
+    if(cur.trim()){lines.push(cur.trimEnd());cur=''}
+    if(measure(t,s)<=w){cur=t;continue}
+    if(!force)return null;
+    let chunk='';
+    for(const ch of t){if(chunk&&measure(chunk+ch+'-',s)>w){lines.push(chunk+'-');chunk=ch}else chunk+=ch}
+    cur=chunk;
+  }
+  if(cur.trim())lines.push(cur.trimEnd());
+  return lines;
+}
+function pageGeom(layout){
+  if(layout==='a5'){const W=A4[1],H=A4[0];return{W,H,m:10*PT,cut:true,panels:[{x:0,y:0,w:W/2,h:H},{x:W/2,y:0,w:W/2,h:H}]}}
+  return{W:A4[0],H:A4[1],m:12*PT,cut:false,panels:[{x:0,y:0,w:A4[0],h:A4[1]}]};
+}
+/* One text size for every cell in the whole PDF: the largest size at which every word in the list
+   (and the free-space label) wraps at word boundaries and fits its cell. If a very long word would
+   push that below a readable floor, the floor is used and only that word is broken with a hyphen. */
+function uniformSize(s,inner,c,measure){
+  const key=[c.toFixed(3),s.cf,s.cw,s.hf,s.hw].join('|');
+  if(!measure.cache)measure.cache=new Map();
+  if(measure.cache.has(key))return measure.cache.get(key);
+  const items=s.words.map(t=>[t,false]);if(s.free)items.push([s.freeText,true]);
+  const maxS=Math.min(28,c*.2),floor=Math.min(maxS,Math.max(5,c*.1));
+  let S=floor;
+  for(let z=maxS;z>=floor;z-=.5){
+    if(items.every(([t,f])=>{const L=wrap(t,inner,z,(a,b)=>measure(a,b,f),false);return L&&L.length*z*LH<=inner})){S=z;break}
+  }
+  measure.cache.set(key,S);return S;
+}
+function pageOps(s,boards,pi,measure){
+  const g=pageGeom(s.layout),ops=[],per=g.panels.length;
+  g.panels.forEach((p,k)=>{const bi=pi*per+k;if(bi<boards.length)panelOps(ops,s,p,g.m,boards[bi],measure)});
+  if(g.cut)ops.push({t:'line',x1:g.W/2,y1:6,x2:g.W/2,y2:g.H-6,lw:.6,c:'#999999',dash:[5,4]});
+  return{W:g.W,H:g.H,ops};
+}
+function panelOps(ops,s,p,m,cells,measure){
+  const ts=s.title?Math.min(30,p.w*.075):0,titleH=s.title?ts*1.8:0,inW=p.w-2*m;
+  let lw=0,lh=0,lgap=0;
+  if(s.logo){const ar=s.logo.w/s.logo.h;lw=Math.min(inW,p.h*.2*ar)*s.ls/100;lh=lw/ar;lgap=s.title?2*PT:4*PT}
+  const availH=p.h-2*m-titleH-lh-lgap,G=Math.min(inW,availH);
+  if(lw>G){lw=G;lh=lw/(s.logo.w/s.logo.h)}
+  const gx=p.x+(p.w-G)/2,gy=p.y+m+titleH+lh+lgap+(availH-G)/2,c=G/s.n;
+  if(s.logo)ops.push({t:'img',x:s.lp==='l'?gx:s.lp==='r'?gx+G-lw:gx+(G-lw)/2,y:gy-titleH-lgap-lh,w:lw,h:lh});
+  if(s.title){let z=ts;while(z>8&&measure(s.title,z,true)>inW)z-=.5;ops.push({t:'text',x:p.x+p.w/2,y:gy-ts*.6,s:z,h:true,str:s.title})}
+  const pad=c*.08,inner=c-2*pad,S=uniformSize(s,inner,c,measure),maxL=Math.max(1,Math.floor(inner/(S*LH)));
+  cells.forEach((w,i)=>{
+    const x=gx+(i%s.n)*c,y=gy+Math.floor(i/s.n)*c,free=w===null;
+    if(free)ops.push({t:'rect',x,y,w:c,h:c,fill:FREEFILL});
+    let L=wrap(free?s.freeText:w,inner,S,(t,z)=>measure(t,z,free),true);
+    if(L.length>maxL){L=L.slice(0,maxL);L[maxL-1]=L[maxL-1].replace(/.?$/,'…')}
+    const top=y+(c-L.length*S*LH)/2;
+    L.forEach((ln,j)=>ops.push({t:'text',x:x+c/2,y:top+j*S*LH+S*.86,s:S,h:free,str:ln}));
+  });
+  for(let i=1;i<s.n;i++){
+    ops.push({t:'line',x1:gx+i*c,y1:gy,x2:gx+i*c,y2:gy+G,lw:.75});
+    ops.push({t:'line',x1:gx,y1:gy+i*c,x2:gx+G,y2:gy+i*c,lw:.75});
+  }
+  ops.push({t:'rect',x:gx,y:gy,w:G,h:G,stroke:INK,lw:2});
+}
+
+/* ---------- canvas renderer (preview and export share it) ---------- */
+const fontStr=(s,z,h)=>h?`${s.hw} ${z}px ${stack(s.hf)}`:`${s.cw} ${z}px ${stack(s.cf)}`;
+const mctx=document.createElement('canvas').getContext('2d');
+const measurer=s=>(t,z,h)=>{mctx.font=fontStr(s,z,h);return mctx.measureText(t).width};
+function drawCanvas(ctx,page,sc,s){
+  ctx.save();ctx.scale(sc,sc);ctx.fillStyle='#fff';ctx.fillRect(0,0,page.W,page.H);
+  for(const o of page.ops){
+    if(o.t==='rect'){if(o.fill){ctx.fillStyle=o.fill;ctx.fillRect(o.x,o.y,o.w,o.h)}if(o.stroke){ctx.strokeStyle=o.stroke;ctx.lineWidth=o.lw;ctx.setLineDash([]);ctx.strokeRect(o.x,o.y,o.w,o.h)}}
+    else if(o.t==='img'){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(s.logo.src,o.x,o.y,o.w,o.h)}
+    else if(o.t==='line'){ctx.strokeStyle=o.c||INK;ctx.lineWidth=o.lw;ctx.setLineDash(o.dash||[]);ctx.beginPath();ctx.moveTo(o.x1,o.y1);ctx.lineTo(o.x2,o.y2);ctx.stroke()}
+    else{ctx.font=fontStr(s,o.s,o.h);ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=INK;ctx.fillText(o.str,o.x,o.y)}
+  }
+  ctx.restore();
+}
+
+/* ---------- logo (kept in memory only, never saved) ---------- */
+let logo=null,logoUrl=null;
+function logoMsg(t,err){$('logoNote').textContent=t||'';$('logoNote').className='note'+(err?' err':'')}
+function logoNote(op,s){
+  if(!s.logo||!op){if(!$('logoNote').classList.contains('err'))logoMsg('');return}
+  if(s.logo.svg){logoMsg(s.logo.jpg?'':'');return}
+  const dpi=Math.round(s.logo.w/(op.w/72)),need=s.dpi;
+  logoMsg(dpi<150?`At this size the logo prints at about ${dpi} dpi and may look soft. Try a larger image or a smaller size.`:(s.logo.jpg?'JPEG has no transparency, so the logo prints with its background.':''));
+}
+const loadImg=url=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('decode'));i.src=url});
+async function readLogo(file){
+  if(/hei[cf]/i.test(file.type)||/\.hei[cf]$/i.test(file.name))throw new Error('HEIC photos can’t be opened in most browsers. Export it as PNG or JPEG first.');
+  const isSvg=file.type==='image/svg+xml'||/\.svg$/i.test(file.name);
+  if(isSvg){
+    const doc=new DOMParser().parseFromString(await file.text(),'image/svg+xml'),el=doc.documentElement;
+    if(!el||el.nodeName.toLowerCase()!=='svg')throw new Error('That SVG couldn’t be read.');
+    let w=parseFloat(el.getAttribute('width')),h=parseFloat(el.getAttribute('height'));
+    const vb=(el.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+    if(vb.length===4&&vb[2]>0&&vb[3]>0&&(!(w>0)||!(h>0)||/%/.test(el.getAttribute('width')||''))){w=vb[2];h=vb[3]}
+    if(!(w>0&&h>0)){w=300;h=150}
+    if(!el.getAttribute('viewBox'))el.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    const k=2000/Math.max(w,h);el.setAttribute('width',w*k);el.setAttribute('height',h*k);
+    const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(el)],{type:'image/svg+xml'}));
+    const img=await loadImg(url);return{src:img,w,h,svg:true,url,name:file.name};
+  }
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await loadImg(url);let w=img.naturalWidth,h=img.naturalHeight;
+    if(!(w>0&&h>0))throw new Error('decode');
+    const k=Math.min(1,1600/Math.max(w,h)),cv=document.createElement('canvas');
+    cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));
+    const ctx=cv.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,cv.width,cv.height);
+    return{src:cv,w:cv.width,h:cv.height,svg:false,jpg:/jpe?g/i.test(file.type)||/\.jpe?g$/i.test(file.name),name:file.name};
+  }catch(e){throw new Error('That file isn’t an image this browser can open. Try PNG, SVG, WebP or JPEG.')}
+  finally{URL.revokeObjectURL(url)}
+}
+async function setLogo(file){
+  if(!file)return;
+  logoMsg('Reading image…');
+  try{
+    const L=await readLogo(file);
+    if(logoUrl)URL.revokeObjectURL(logoUrl);logoUrl=L.url||null;logo=L;
+    const t=$('thumb'),dpr=window.devicePixelRatio||1;t.width=96*dpr;t.height=64*dpr;
+    const ctx=t.getContext('2d'),k=Math.min(t.width/L.w,t.height/L.h)*.9;ctx.drawImage(L.src,(t.width-L.w*k)/2,(t.height-L.h*k)/2,L.w*k,L.h*k);
+    $('lname').textContent=L.name;$('lset').hidden=false;$('logoTxt').textContent='Replace logo — tap or drop an image';logoMsg('');
+  }catch(e){logoMsg(e.message,true)}
+  schedule();
+}
+function clearLogo(){if(logoUrl)URL.revokeObjectURL(logoUrl);logo=null;logoUrl=null;$('logoIn').value='';$('lset').hidden=true;{const t=$('thumb');t.getContext('2d').clearRect(0,0,t.width,t.height)}$('lname').textContent='';$('logoTxt').textContent='Add a logo — tap or drop an image';logoMsg('');schedule()}
+$('logoIn').addEventListener('change',e=>setLogo(e.target.files[0]));
+$('logoRm').addEventListener('click',clearLogo);
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)setLogo(f)});
+$('lh').addEventListener('input',()=>{$('lhOut').textContent=$('lh').value+'%'});
+
+/* ---------- preview ---------- */
+let pvTimer=0,pvRun=0;
+function status(s){
+  const need=needed(s),have=s.words.length,ok=have>=need;
+  $('wc').innerHTML=`<b>${have}</b> unique word${have===1?'':'s'}`;
+  $('need').innerHTML=ok?`${need} per board`:`<span class="bad">Need ${need-have} more for ${s.n} × ${s.n}</span>`;
+  const even=s.n%2===0;$('free').disabled=even;$('freeText').disabled=even||!$('free').checked;
+  $('freeHint').textContent=even?'— needs an odd board size':'— centre cell';
+  return ok;
+}
+async function drawPreview(){
+  const run=++pvRun,s=settings(),ok=status(s),cv=$('pv'),desk=$('desk');
+  const per=s.layout==='a5'?2:1,pages=Math.ceil(s.count/per);
+  const g=pageGeom(s.layout),cs=getComputedStyle(desk);
+  const bw=desk.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const maxH=Math.max(260,window.innerHeight*.74),w=Math.max(120,Math.min(bw,maxH*g.W/g.H)),h=w*g.H/g.W,dpr=window.devicePixelRatio||1;
+  if(!ok){cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);$('cap').textContent='Add more words to see a board.';return}
+  const loaded=await loadAll(s);if(run!==pvRun)return;
+  cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const {boards}=generate(s,Math.min(s.count,per));
+  drawCanvas(cv.getContext('2d'),pageOps(s,boards,0,measurer(s)),cv.width/g.W,s);
+  $('cap').textContent=`Page 1 of ${pages} · ${s.layout==='a5'?'A4 landscape, two A5 boards':'A4 portrait'} · ${s.hf} / ${s.cf}`+(loaded?'':' · a font didn’t load, showing a fallback');
+  logoNote(pageOps(s,boards,0,measurer(s)).ops.find(o=>o.t==='img'),s);
+  cv.setAttribute('aria-label',`Preview of page 1: ${boards.length} board${boards.length>1?'s':''}, ${s.n} by ${s.n}`);
+}
+function schedule(){clearTimeout(pvTimer);pvTimer=setTimeout(()=>{drawPreview();persist()},120)}
+
+/* ---------- persistence ---------- */
+const LS='bingo-gen-v2';
+function persist(){try{localStorage.setItem(LS,JSON.stringify({w:$('words').value,n:$('n').value,c:$('count').value,f:$('free').checked,ft:$('freeText').value,l:document.querySelector('input[name=layout]:checked').value,q:document.querySelector('input[name=q]:checked').value,t:$('title').value,s:$('seed').value,p:pick,lp:(document.querySelector('input[name=lp]:checked')||{}).value,ls:$('lh').value}))}catch(e){}}
+function restore(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+  if(!d){$('words').value=SAMPLE.join('\n');$('seed').value=randSeed();return}
+  $('words').value=d.w;$('n').value=d.n;$('count').value=d.c;$('free').checked=d.f;$('freeText').value=d.ft;$('title').value=d.t;$('seed').value=d.s||randSeed();
+  if(d.ls){$('lh').value=d.ls;$('lhOut').textContent=d.ls+'%'}
+  for(const [nm,v] of [['layout',d.l],['q',d.q],['lp',d.lp]]){const r=document.querySelector(`input[name=${nm}][value="${v}"]`);if(r)r.checked=true}
+  if(d.p)for(const k of ['h','c'])if(d.p[k]&&d.p[k].f){pick[k].f=cleanName(d.p[k].f)||pick[k].f;pick[k].w=+d.p[k].w||400}
+}
+function sampleNote(){$('samp').style.display=$('words').value.trim()===SAMPLE.join('\n')?'':'none'}
+
+/* ---------- export ---------- */
+let dlP=null,lastPdf=null;
+function downloads(){if(!dlP)dlP=(window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);return dlP}
+const msg=(t,err)=>{$('msg').textContent=t;$('msg').className=err?'err':''};
+async function buildPdf(s,onProg){
+  const {boards,dupes}=generate(s),per=s.layout==='a5'?2:1,pages=Math.ceil(boards.length/per);
+  const doc=await PDFLib.PDFDocument.create();
+  doc.setTitle(s.title||'Bingo cards');doc.setCreator('Bingo card generator');
+  const loaded=await loadAll(s),measure=measurer(s),sc=s.dpi/72;
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  for(let p=0;p<pages;p++){
+    const page=pageOps(s,boards,p,measure),pg=doc.addPage([page.W,page.H]);
+    cv.width=Math.round(page.W*sc);cv.height=Math.round(page.H*sc);
+    drawCanvas(ctx,page,sc,s);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    pg.drawImage(await doc.embedPng(await blob.arrayBuffer()),{x:0,y:0,width:page.W,height:page.H});
+    onProg((p+1)/pages);await tick();
+  }
+  const bytes=await doc.save();
+  return{blob:new Blob([bytes],{type:'application/pdf'}),pages,dupes,loaded,n:boards.length,
+    name:`bingo-${s.n}x${s.n}-${boards.length}-${s.layout==='a5'?'a5-split':'a4'}.pdf`};
+}
+const mb=b=>(b.size/1048576).toFixed(b.size<1048576?2:1)+' MB';
+const summary=p=>`${p.n} board${p.n>1?'s':''} on ${p.pages} page${p.pages>1?'s':''}, ${mb(p.blob)}.${p.dupes?` ${p.dupes} duplicate${p.dupes>1?'s':''}: the word list is too short for that many unique boards.`:' Every board is unique.'}${p.loaded?'':' A font didn’t load, so a fallback was used.'}`;
+function browserDownload(pdf,inClaude){
+  const url=URL.createObjectURL(pdf.blob),a=document.createElement('a');
+  a.href=url;a.download=pdf.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  msg(summary(pdf)+(inClaude?' If nothing downloaded, open this page in a browser.':' Downloaded.'));$('again').style.display='block';
+}
+async function offer(pdf){
+  /* Default: a normal browser download. Inside Claude's artifact view the sandbox blocks that,
+     so there the page saves through Claude's download permission instead. */
+  const inClaude=!!(window.claude&&window.claude.use);
+  if(!inClaude)return browserDownload(pdf,false);
+  const dl=await downloads();
+  if(!dl)return browserDownload(pdf,true);
+  try{await dl.save({filename:pdf.name,data:pdf.blob});msg(summary(pdf)+' Saved.');$('again').style.display='none'}
+  catch(e){
+    const c=e&&e.code;
+    if(c==='declined'){msg('Save cancelled. Your PDF is ready whenever you are.');$('again').style.display='block'}
+    else if(c==='rate_limited'){msg('A save prompt is already open. Try again in a moment.',true);$('again').style.display='block'}
+    else if(c==='host_unavailable'){msg('This app can’t save files. Open the page in a browser or on a computer.',true)}
+    else browserDownload(pdf,true);
+  }
+}
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const s=settings();
+  if(s.words.length<needed(s)){msg(`Add ${needed(s)-s.words.length} more word${needed(s)-s.words.length>1?'s':''}: a ${s.n} × ${s.n} board needs ${needed(s)}.`,true);$('words').focus();return}
+  if(!window.PDFLib){msg('The PDF library hasn’t loaded yet. Check your connection and try again.',true);return}
+  const go=$('go'),bar=$('bar'),barf=$('barf');
+  go.disabled=true;bar.style.visibility='visible';barf.style.width='0';$('again').style.display='none';msg('Loading fonts…');
+  try{
+    lastPdf=await buildPdf(s,f=>{barf.style.width=(f*100).toFixed(1)+'%';go.textContent=`Building ${Math.round(f*100)}%`;msg('Rendering pages…')});
+    msg(summary(lastPdf));go.textContent='Generate PDF';go.disabled=false;
+    await offer(lastPdf);
+  }catch(err){console.error(err);msg('Something went wrong building the PDF: '+(err&&err.message||err),true)}
+  finally{go.disabled=false;go.textContent='Generate PDF';setTimeout(()=>{bar.style.visibility='hidden'},600)}
+});
+$('again').addEventListener('click',()=>{if(lastPdf)offer(lastPdf)});
+$('newSeed').addEventListener('click',()=>{$('seed').value=randSeed();schedule()});
+$('f').addEventListener('input',e=>{if(e.target.type==='search')return;sampleNote();schedule()});
+$('f').addEventListener('change',e=>{if(e.target.type==='search'||e.target.type==='file'||e.target.closest('.fp'))return;schedule()});
+const ro=new ResizeObserver(()=>schedule());ro.observe($('desk'));
+restore();sampleNote();
+const pH=makePicker($('fpH'),'h'),pC=makePicker($('fpC'),'c');pH.sync();pC.sync();
+drawPreview();
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>schedule());
+downloads();
+}
+</script>
+</body>
+</html>
