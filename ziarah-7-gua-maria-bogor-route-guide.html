@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ziarah 7 Gua Maria route map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ea,#10151f);--card:light-dark(#fffdf8,#182030);--ink:light-dark(#1d2f52,#ebe5d8);--mut:light-dark(#6a7386,#9aa3b5);--line:light-dark(#e0d6c2,#2b3547);--gold:light-dark(#b8892f,#e0b35a);--goldsoft:light-dark(#f6ead0,#3a3020);--fade:light-dark(#1d2f5233,#ebe5d833)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lora,Georgia,serif;font-weight:600;margin:0;line-height:1.08}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:20px 16px 8px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,46px)}
+header p{margin:6px 0 0;color:var(--mut);font-family:Lora,Georgia,serif;font-style:italic;font-size:17px}
+</style>
+<header>
+<h1>Ziarah 7 Gua Maria · Bogor</h1>
+<p>Sabtu, 26 Desember 2026 · step through each drive</p>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:8px 16px 28px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.map{position:relative;height:62vh;min-height:380px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.map svg{width:100%;height:100%;display:block;touch-action:manipulation}
+.scale{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.scale i{display:block;height:6px;border:2px solid var(--mut);border-top:0}
+.cap{position:absolute;left:10px;right:10px;top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.35;box-shadow:0 1px 0 var(--line)}
+.cap b{font-weight:600}.cap span{color:var(--mut)}
+.mnav{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+.mnav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1;cursor:pointer}
+.mnav button:last-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mnav button:disabled{opacity:.35;cursor:default}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 380px}.map{height:calc(100vh - 150px);min-height:560px}}
+</style>
+<main class="wrap">
+<section class="map" aria-label="Route map">
+<svg id="m" role="img" aria-label="Route from Benhil through Bogor and Tapos to Pejompongan"></svg>
+<div class="cap" id="cap"><b>Whole route</b> <span>· 9 drives</span></div>
+<div class="scale" id="sc"><i></i><span></span></div>
+<div class="mnav"><button id="mprev" type="button" aria-label="Previous drive">‹</button><button id="mnext" type="button" aria-label="Next drive">›</button></div>
+</section>
+
+<style>
+.panel{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card .k{font-size:13px;color:var(--gold);font-weight:600}
+.card h2{font-size:22px;margin:4px 0 8px}
+.big{font-size:34px;font-weight:600;line-height:1.1}
+.card .sub{color:var(--mut);font-size:15px}
+.card .row{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:15px}
+.card .row b{font-weight:600}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nav button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.nav button:last-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav button:disabled{opacity:.4;cursor:default}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ol button{width:100%;min-height:48px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+ol button .t{color:var(--mut);font-variant-numeric:tabular-nums}
+ol button .d{color:var(--mut);font-size:13px;white-space:nowrap}
+ol button[aria-current=step]{border-color:var(--gold);background:var(--goldsoft)}
+.src{font-size:13px;color:var(--mut);margin:4px 0 0}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:14px;border-radius:12px;background:var(--gold);color:#fff;font-weight:600;text-decoration:none}
+.go:focus-visible,.parts a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.parts{display:flex;flex-direction:column;gap:8px}
+.parts a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;min-height:52px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.parts a b{font-weight:600}.parts a span{grid-column:1;color:var(--mut);font-size:13px}.parts a i{grid-row:1/3;grid-column:2;font-style:normal;color:var(--gold);font-weight:600}
+</style>
+<aside class="panel">
+<div class="card" id="info" aria-live="polite"><div class="k">Whole route</div><h2>Benhil to Pejompongan</h2></div>
+<div class="nav"><button id="prev" type="button">Previous</button><button id="next" type="button">First drive</button></div>
+<div class="card"><div class="k">Google Maps directions</div><div class="parts" id="parts" style="margin-top:10px"></div><p class="src">Each part has at most three stops so it opens fully on any phone. Drive 7 goes through a point on Jl. Ciherang so Google stays off the toll road.</p></div>
+<ol id="steps"></ol>
+<p class="src">Road lines follow OpenStreetMap routing. Times and distances are Google Maps' typical traffic for Saturday 26 December, by car.</p>
+</aside>
+</main>
+
+<script>
+{
+const ROUTES = ["fk|d@ow|jSdAs@lAhGqGRc@`C~HdKntBinArJ_Kle@wz@rRybAy@eaC`Ho]tF_IzFyX~XrGxHB~JzDp]qCrsAzAbX}DzdC{u@`pBoXt|A}CfyAaPd_AuPftB_TrbB~BxnAoOvYc@jhBnI|q@rMnzAfPltFdzBdzAx\\`|Axg@`aAbf@tm@bNvx@rHbfHfcBdZtCpElH\\||@hCrU|F~Ole@zw@{OpHq@fCjHlf@rEfK_l@zOQfD", "hmgg@o~xjS{Fl_@mMrEMkFtMuCvEe^_LaFiHkNlAsGgF{LvAwFbRqMh_@gDvSmIiOwYjQ`WfY_S", "bxig@il|jSyYdU_e@ou@mGuLkCoQkCeu@eE{M{FmGqvHsjBqdAoJ{XpMcP~UoNfM{ItXgQlV|L~H`ZhHhSdNrw@dVbj@dDHwD~G{DaKkN", "ra}f@sh`kS~JzM`K|AbC~CyC|CoMdBgGsCuh@cCuw@cVqR}MiZoHsMuInP}TvJ{YpNsMfPiVvWiLzAkC}@cDs_@cNoQ_Lwa@aMi[eQzDgEhFsTzAu@hChBfBmApCwOvE}CyGsI@eCbNQtMoJ", "|_yf@{cikSgM~J_NF`HnMaFxDiEnQkEkB{At@iFrT{DfEqT{Gq[mQ_XeWs~@sn@aCcImQqDsVfbA}WfNhAlFyDzGt@vLs_@\\yQ`F{IxE_T|YhCtA", "henf@mlekS~BxJuDxC_TiN|GvC`]_c@pHgElS{Fr^Cv@sCaBqHxDsGeAuF~WkNtJq`@gIiFqSca@wJvAcFmAgiAap@sNcFaHOyAmL_LqDcDqFcVs@yg@mS", "vpjf@ozmkSvEvByIxUg^qMgJjZbI`A?jDxFd@wGzNeKrG_`@kKuHqLuk@kLo]~IHdPnD|EaPfH{s@eLwIkDsTm@eXzRqA`MsVoT_GeKsNyBmKmH]sBiGyAkEtMcFrEsJaGcAfCvIrK", "rw~e@gvkkSwIsKmE`K}CtXqXwJb@aUbBkDcFmEhCkEsDgCvF{IGkDdK_@vTo\\nElA\\sFoOiBLoAzK|CjT{@hFxA`CtFIhX", "zq_f@ghmkSE{WcBoEyF}BcQfA]rFoEmAkUx\\u[]iOiE{TxKafBtPseA~QczAnOonA|AooB|Wiz@zVR`EgAbDuB?cFjNcEpVg`@eF}k@r[{ZBmM`GuZtAsl@q_@_u@aVsN`a@uHn]h@r~BcTpgAwi@z_AsxAf}@OpBnBNFuDuSsX{IjGsG`MuQv@CzFkEvBaDbI"];
+const STOPS = [
+  {n:'Benhil', full:'Gemilang Nicjor Fotocopy, Benhil', mark:'S', lat:-6.2124396, lng:106.8122122, t:'07:00'},
+  {n:'Katedral Bogor', full:'Gua Maria Katedral Bogor', mark:'1', lat:-6.5969179, lng:106.7931299, t:'08:00–08:40'},
+  {n:'Michelle Bakery', full:'Michelle Bakery', mark:'B', lat:-6.6089873, lng:106.8102016, t:'09:00–09:20'},
+  {n:'Sareng Para Rasul', full:'Bumi Maria Sareng Para Rasul', mark:'2', lat:-6.5434508, lng:106.8302772, t:'09:45–10:25'},
+  {n:'Pengurai Simpul Masalah', full:'Gua Maria Pengurai Simpul Masalah', mark:'3', lat:-6.5227021, lng:106.8759492, t:'10:55–11:35'},
+  {n:'Saung Berkah', full:'Saung Berkah (Gurame Terbang), lunch', mark:'L', lat:-6.467814, lng:106.8565532, t:'12:05–13:05'},
+  {n:'Penolong Abadi', full:'Taman Doa Maria Bunda Penolong Abadi', mark:'4', lat:-6.4488048, lng:106.899567, t:'13:30–14:10'},
+  {n:'Bunda Maria Ratu', full:'Taman Doa Bunda Maria Ratu', mark:'5', lat:-6.3884265, lng:106.888723, t:'14:45–15:25'},
+  {n:'Santa Marta', full:'Taman Doa Santa Marta', mark:'6', lat:-6.3929433, lng:106.8968372, t:'15:45–16:25'},
+  {n:'Pejompongan', full:'Gereja Kristus Raja Pejompongan', mark:'7', lat:-6.208201, lng:106.809033, t:'17:20 · Mass 17:30'}
+];
+const LEGS = [
+  {dep:'07:00', arr:'08:00', min:60, lo:50, hi:75, km:56.4, via:'Tol Jagorawi'},
+  {dep:'08:40', arr:'09:00', min:16, lo:12, hi:22, km:5.8, via:'Jl. Raya Pajajaran'},
+  {dep:'09:20', arr:'09:45', min:24, lo:20, hi:35, km:17.3, via:'Tol Jagorawi'},
+  {dep:'10:25', arr:'10:55', min:26, lo:20, hi:40, km:11.6, via:'Jl. Raya Jakarta–Bogor'},
+  {dep:'11:35', arr:'12:05', min:26, lo:20, hi:35, km:10.6, via:''},
+  {dep:'13:05', arr:'13:30', min:24, lo:18, hi:30, km:11.2, via:''},
+  {dep:'14:10', arr:'14:45', min:35, lo:26, hi:45, km:11.2, via:'Jl. Ciherang Raya, no toll'},
+  {dep:'15:25', arr:'15:45', min:20, lo:16, hi:24, km:5.7, via:'Raffles Hills'},
+  {dep:'16:25', arr:'17:20', min:55, lo:45, hi:80, km:28.7, via:'Tol Jagorawi'}
+];
+const BENHIL = 'Gemilang Nicjor Fotocopy Benhil, Jl. Bendungan Hilir No.33, Jakarta';
+const GQ = [BENHIL, 'Gua Maria Katedral Bogor', 'Michelle Bakery Pajajaran', 'Bumi Maria Sareng Para Rasul', 'Gua Maria Pengurai Simpul Masalah', 'Saung Berkah (Gurame Terbang)', 'Taman Doa Maria Bunda Penolong Abadi', 'Taman Doa Bunda Maria Ratu', 'Taman Doa Santa Marta', 'Gereja Kristus Raja Pejompongan'];
+const PID = ['', 'ChIJKY1bL7fFaS4R0cYABgrfJsE', 'ChIJbVZjI-fFaS4Rv67xVmerM_M', 'ChIJlVnreQrBaS4RC0h3tP8TL_I', 'ChIJXc_k2t_BaS4RXhCYgGZeOkA', 'ChIJ_49sZL7BaS4RmzP2oComV8o', 'ChIJr-BiKwDraS4RK6extC21OpY', 'ChIJUzWABtjraS4RMEcnvvVhkZM', 'ChIJQVObfC_raS4RPeZ30bD7bUU', 'ChIJkzwha6_2aS4R2nuTBrRB8Kk'];
+const VIA = '-6.39811,106.88907';
+const gm = (stops, via) => { const o = stops[0], d = stops[stops.length - 1], w = stops.slice(1, -1).map(i => STOPS[i].lat + ',' + STOPS[i].lng); if (via) w.push(VIA); const e = encodeURIComponent; return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + e(GQ[o]) + (PID[o] ? '&origin_place_id=' + PID[o] : '') + '&destination=' + e(GQ[d]) + '&destination_place_id=' + PID[d] + (w.length ? '&waypoints=' + e(w.join('|')) : '') };
+const PARTS = [
+  {t:'Morning', s:'Benhil → Katedral → Michelle → Sareng → Pengurai', stops:[0,1,2,3,4]},
+  {t:'Midday', s:'Pengurai → Saung Berkah → Penolong Abadi → Bunda Maria Ratu, no toll', stops:[4,5,6,7], via:true},
+  {t:'Afternoon', s:'Bunda Maria Ratu → Santa Marta → Pejompongan', stops:[7,8,9]}
+];
+const TOWNS = [
+  {n:'Jakarta', lat:-6.262, lng:106.835},
+  {n:'Tapos', lat:-6.398, lng:106.858},
+  {n:'Cibinong', lat:-6.492, lng:106.822},
+  {n:'Sentul', lat:-6.566, lng:106.872},
+  {n:'Bogor', lat:-6.628, lng:106.80}
+];
+
+const K = 1000, C = Math.cos(6.4 * Math.PI / 180), LNG0 = 106.85, LAT0 = -6.2;
+const px = (lat, lng) => [(lng - LNG0) * C * K, (LAT0 - lat) * K];
+const dec = s => { let i = 0, la = 0, ln = 0; const o = []; while (i < s.length) { for (let k = 0; k < 2; k++) { let b, sh = 0, r = 0; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5 } while (b >= 32); const d = r & 1 ? ~(r >> 1) : r >> 1; if (k) ln += d; else la += d } o.push(px(la / 1e5, ln / 1e5)) } return o };
+const PTS = ROUTES.map(dec);
+const D = PTS.map(p => 'M' + p.map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L'));
+const SP = STOPS.map(s => px(s.lat, s.lng));
+const fmt = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '');
+const total = LEGS.reduce((a, l) => a + l.min, 0), totalKm = LEGS.reduce((a, l) => a + l.km, 0);
+
+const svg = document.getElementById('m'), NS = 'http://www.w3.org/2000/svg';
+const css = getComputedStyle(document.documentElement);
+svg.innerHTML =
+  '<g id="towns">' + TOWNS.map(t => { const [x, y] = px(t.lat, t.lng); return `<text data-x="${x}" data-y="${y}" fill="var(--mut)" font-family="Lora,Georgia,serif" font-style="italic" text-anchor="middle" opacity=".75">${t.n}</text>` }).join('') + '</g>' +
+  '<g id="all" fill="none" stroke-linecap="round" stroke-linejoin="round">' + D.map((d, i) => `<path d="${d}" data-i="${i}" vector-effect="non-scaling-stroke"/>`).join('') + '</g>' +
+  '<path id="halo" fill="none" stroke="var(--card)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+  '<path id="hi" fill="none" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+  '<g id="pins">' + STOPS.map((s, i) => `<g data-i="${i}"><circle/><text text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="Inter,sans-serif">${s.mark}</text><text class="lab" font-weight="600" font-family="Inter,sans-serif" paint-order="stroke" stroke="var(--card)" stroke-linejoin="round"></text></g>`).join('') + '</g>';
+
+document.getElementById('parts').innerHTML = PARTS.map(p => `<a href="${gm(p.stops, p.via)}" rel="noopener"><b>${p.t}</b><span>${p.s}</span><i>Open ↗</i></a>`).join('');
+const steps = document.getElementById('steps');
+steps.innerHTML = '<li><button type="button" data-s="0"><span class="t">All</span><span>Whole route</span><span class="d">' + fmt(total) + '</span></button></li>' +
+  LEGS.map((l, i) => `<li><button type="button" data-s="${i + 1}"><span class="t">${l.dep}</span><span>${STOPS[i].n} → ${STOPS[i + 1].n}</span><span class="d">${fmt(l.min)}</span></button></li>`).join('');
+
+let cur = 0, vb = null, anim = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-reduce-motion');
+
+function bbox(points) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [x, y] of points) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y) }
+  const w = x1 - x0, h = y1 - y0, p = Math.max(w, h) * 0.2 + 4;
+  x0 -= p; y0 -= p * 1.9; x1 += p; y1 += p * 1.3;
+  const cw = svg.clientWidth || 360, ch = svg.clientHeight || 500, ar = cw / ch;
+  let bw = x1 - x0, bh = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  if (bw / bh < ar) bw = bh * ar; else bh = bw / ar;
+  return [cx - bw / 2, cy - bh / 2, bw, bh];
+}
+function target(s) {
+  if (!s) return bbox(PTS.flat().concat(SP));
+  return bbox(PTS[s - 1].concat([SP[s - 1], SP[s]]));
+}
+function paint(v) {
+  vb = v;
+  svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' '));
+  const k = (svg.clientWidth || 360) / v[2];
+  const on = i => cur && (i === cur - 1 || i === cur);
+  svg.querySelectorAll('#pins > g').forEach(g => {
+    const i = +g.dataset.i;
+    const [x, y] = SP[i], act = on(i), special = /[SBL]/.test(STOPS[i].mark);
+    const r = (act ? 13 : 10) / k;
+    const c = g.querySelector('circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r);
+    c.setAttribute('fill', special ? 'var(--gold)' : 'var(--ink)');
+    c.setAttribute('stroke', 'var(--card)'); c.setAttribute('stroke-width', 2 / k);
+    c.setAttribute('opacity', !cur || act ? 1 : .55);
+    const [m, lab] = g.querySelectorAll('text');
+    m.setAttribute('x', x); m.setAttribute('y', y); m.setAttribute('font-size', (act ? 13 : 11) / k);
+    m.setAttribute('fill', 'var(--card)');
+    lab.textContent = act ? STOPS[i].n : '';
+    const left = x > v[0] + v[2] * 0.55;
+    lab.setAttribute('x', x + (left ? -1 : 1) * 18 / k); lab.setAttribute('y', y + 5 / k);
+    lab.setAttribute('text-anchor', left ? 'end' : 'start');
+    lab.setAttribute('font-size', 14 / k); lab.setAttribute('stroke-width', 4 / k); lab.setAttribute('fill', 'var(--ink)');
+  });
+  svg.querySelectorAll('#towns text').forEach(t => { t.setAttribute('x', t.dataset.x); t.setAttribute('y', t.dataset.y); t.setAttribute('font-size', 14 / k) });
+  const kmU = K / 111.32, pxPerKm = kmU * k;
+  const nice = [0.5, 1, 2, 5, 10, 20].find(n => n * pxPerKm >= 60) || 20;
+  const sc = document.getElementById('sc');
+  sc.querySelector('i').style.width = (nice * pxPerKm).toFixed(0) + 'px';
+  sc.querySelector('span').textContent = nice + ' km';
+}
+function go(s, instant) {
+  cur = Math.max(0, Math.min(LEGS.length, s));
+  svg.querySelectorAll('#all path').forEach((p, i) => {
+    p.setAttribute('stroke', cur ? 'var(--fade)' : 'var(--ink)');
+    p.setAttribute('stroke-width', cur ? 4 : 3.5);
+    p.setAttribute('opacity', cur ? 1 : .85);
+  });
+  const pins = document.getElementById('pins');
+  if (cur) [cur - 1, cur].forEach(i => pins.appendChild(pins.querySelector(`g[data-i="${i}"]`)));
+  const d = cur ? D[cur - 1] : '';
+  document.getElementById('hi').setAttribute('d', d);
+  document.getElementById('halo').setAttribute('d', d);
+  const to = target(cur), from = vb || to;
+  cancelAnimationFrame(anim);
+  if (instant || reduce || !vb) paint(to);
+  else {
+    const t0 = performance.now(), dur = 420;
+    const step = now => { const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3); paint(from.map((a, i) => a + (to[i] - a) * e)); if (t < 1) anim = requestAnimationFrame(step) };
+    anim = requestAnimationFrame(step);
+  }
+  const info = document.getElementById('info');
+  if (!cur) {
+    info.innerHTML = `<div class="k">Whole route · 9 drives</div><h2>Benhil to Pejompongan</h2><div class="big">${fmt(total)}</div><div class="sub">driving · about ${Math.round(totalKm)} km</div><div class="row"><span>Leave <b>07:00</b></span><span>At Pejompongan <b>~17:20</b></span><span>Mass <b>17:30</b></span></div>`;
+  } else {
+    const l = LEGS[cur - 1], a = STOPS[cur - 1], b = STOPS[cur];
+    info.innerHTML = `<div class="k">Drive ${cur} of ${LEGS.length}</div><h2>${a.n} → ${b.n}</h2><div class="big">${fmt(l.min)}</div><div class="sub">typically ${l.hi < 60 ? l.lo + '–' + l.hi + ' min' : fmt(l.lo) + ' – ' + fmt(l.hi)} · ${l.km.toFixed(1)} km${l.via ? ' · via ' + l.via : ''}</div><div class="row"><span>Leave <b>${l.dep}</b></span><span>Arrive <b>${l.arr}</b></span></div><div class="row sub"><span>Next: ${b.full} · ${b.t}</span></div><a class="go" href="${gm([cur - 1, cur], cur === 7)}" rel="noopener">Open this drive in Google Maps ↗</a>`;
+  }
+  steps.querySelectorAll('button').forEach(btn => btn.toggleAttribute('aria-current', false));
+  const btn = steps.querySelector(`[data-s="${cur}"]`); btn.setAttribute('aria-current', 'step');
+  const cap = document.getElementById('cap');
+  cap.innerHTML = cur ? `<b>${cur}/${LEGS.length} · ${STOPS[cur - 1].n} → ${STOPS[cur].n}</b> <span>· ${fmt(LEGS[cur - 1].min)}, leave ${LEGS[cur - 1].dep}</span>` : `<b>Whole route</b> <span>· 9 drives · ${fmt(total)} · tap › to step through</span>`;
+  document.getElementById('mprev').disabled = cur === 0;
+  document.getElementById('mnext').disabled = cur === LEGS.length;
+  document.getElementById('prev').disabled = cur === 0;
+  const nx = document.getElementById('next');
+  nx.disabled = cur === LEGS.length;
+  nx.textContent = cur === 0 ? 'First drive' : cur === LEGS.length ? 'Last drive' : 'Next drive';
+}
+steps.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; go(+b.dataset.s); if (innerWidth < 900) document.querySelector('.map').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }) });
+document.getElementById('mprev').addEventListener('click', () => go(cur - 1));
+document.getElementById('mnext').addEventListener('click', () => go(cur + 1));
+document.getElementById('prev').addEventListener('click', () => go(cur - 1));
+document.getElementById('next').addEventListener('click', () => go(cur + 1));
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1) });
+svg.querySelector('#all').addEventListener('click', e => { const p = e.target.closest('path'); if (p) go(+p.dataset.i + 1) });
+const ro = new ResizeObserver(() => go(cur, true)); ro.observe(svg);
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ i: cur }));
+const start = d => go(d?.i | 0, true);
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
