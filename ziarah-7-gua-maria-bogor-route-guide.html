@@ -86,37 +86,37 @@ ol button[aria-current=step]{border-color:var(--gold);background:var(--goldsoft)
 
 <script>
 {
-const ROUTES = ["fk|d@ow|jSdAs@lAhGqGRc@`C~HdKntBinArJ_Kle@wz@rRybAy@eaC`Ho]tF_IzFyX~XrGxHB~JzDp]qCpn@H`XjBhTkAl{Cc|@|oBwWroA_BryAqOvcCi_@nEwBd_@{Cz@uBuA}@yYdt@~_@|JbNDvFqA^aBjHBhg@~Q|CuXlEaKvIrK", "rw~e@gvkkSwIsKmE`K}CtXqXwJb@aUbBkDcFmEhCkEsDgCvF{IGkDdK_@vTo\\nElA\\sFoOiBLoAzK|CjT{@hFxA`CtFIhX", "zq_f@ghmkSOqYwHsG_RbA]rFoEmAcUv\\}[[iOiEyB~BgQtDh]eAdsAtCx~AuPfnBzHxv@hNvvA~NxeAv^pH_CzMaQ~@mDiBuP_LqDcDqFcVs@yg@mS", "vpjf@ozmkSxg@lSbVr@bDpF~KpDrBdLvFNbOjFfiA`p@bFlA~XyAln@tL`CbIr~@rn@~WdWp[lQpTzGzDgEhFsTzAu@hChBfBmApCwOvE}CyGsI@eCbNQtMoJ", "|_yf@{cikSgM~J_NF`HnMaFxDiEnQkEkB{At@iFrT{DfEqT{Gq[mQ_XeWs~@sn@aCcImQqDsVfbA}WfNhAlFyDzGt@vLs_@\\yQ`F{IxE_T|YhCtA", "henf@mlekSnI~U}A~ArR|Rj\\tOzHlInV`Fvb@`Ab^uJduAnNlWVzp@rg@lI{JwHlKvKjHbXhGlShNrw@xVbm@`EHwD~G{DaKkN", "ra}f@sh`kS~JzM`Ij@bEpEyC|CoMdB~T`Pd`@rPnMxWzSvKnJzLvf@`MdfCd[|e@pBr_@mDvSmIaO{YbQdWfY_S", "bxig@il|jSk]dXkMhGfEj`@fHxS_l@zOQfD", "hmgg@o~xjSPgD~k@{OsEgKkHmf@p@gCzOqHme@{w@}F_PiCsU]}|@qEmHeZuCcfHgcBwx@sHum@cNaaAcf@a|Ayg@ezAy\\mtFezBozAgP}q@sMkhBoIwYb@ynAnOsbB_CgtB~Se_AtPgyA`Pu|A|CapBnX{dCzu@cX|DssA{Aq]pC_K{DyHC_YsG{FxXuF~HaHn]x@daCsRxbAme@vz@sJ~JotBhnA_IeKb@aCpGSmAiGeAr@"];
+const ROUTES = ["fk|d@ow|jSdAs@lAhGqGRc@`C~HdKntBinArJ_Kle@wz@rRybAy@eaC`Ho]tF_IzFyX~XrGxHB~JzDp]qCpn@H`XjBhTkAl{Cc|@|oBwWroA_BryAqOvcCi_@nEwBd_@{Cz@uBuA}@yYdt@~_@|JbNDvFqA^aBjHBhg@~Q|CuXlEaKvIrK", "rw~e@gvkkSwIsKmE`K}CtXqXwJb@aUbBkDcFmEhCkEsDgCvF{IGkDdK_@vTo\\nElA\\sFoOiBLoAzK|CjT{@hFxA`CtFIhX", "zq_f@ghmkSOqYwHsGkT`AeVkE_VxCkNqGwIJKzV`AA", "rk|e@i{mkSaA@w@pOaSxEh]eAdsAtCx~AuPbsBpI|q@rMvvA~NvdAv^nH_B~NaR~@mDyA_PoLgEcDqFcVs@yg@mS", "vpjf@ozmkSxg@lSbVr@bDpF~KpDrBdLvFNbOjFfiA`p@bFlA~XyAln@tL`CbIr~@rn@~WdWp[lQpTzGzDgEhFsTzAu@hChBfBmApCwOvE}CyGsI@eCbNQtMoJ", "|_yf@{cikSgM~J_NF`HnMaFxDiEnQkEkB{At@iFrT{DfEqT{Gq[mQ_XeWs~@sn@aCcImQqDsVfbA}WfNhAlFyDzGt@vLs_@\\yQ`F{IxE_T|YhCtA", "henf@mlekSnI~U}A~ArR|Rj\\tOzHlInV`Fvb@`Ab^uJduAnNlWVzp@rg@lI{JwHlKvKjHbXhGlShNrw@xVbm@`EHwD~G{DaKkN", "ra}f@sh`kS~JzM`Ij@bEpEyC|CoMdB~T`Pd`@rPnMxWzSvKnJzLbm@hNaBhKpC|Inu@ph@fU~JbBhTtF~FcArZh~@E`OoCdFi_@b@~C", "hmgg@o~xjSPgD~k@{OsEgKkHmf@p@gCzOqHme@{w@}F_PiCsU]}|@qEmHeZuCcfHgcBwx@sHum@cNaaAcf@a|Ayg@ezAy\\mtFezBozAgP}q@sMkhBoIwYb@ynAnOsbB_CgtB~Se_AtPgyA`Pu|A|CapBnX{dCzu@cX|DssA{Aq]pC_K{DyHC_YsG{FxXuF~HaHn]x@daCsRxbAme@vz@sJ~JotBhnA_IeKb@aCpGSmAiGeAr@"];
 const STOPS = [
   {n:'Benhil', full:'Gemilang Nicjor Fotocopy, Benhil', mark:'S', lat:-6.2124396, lng:106.8122122, t:'07:00'},
   {n:'Bunda Maria Ratu', full:'Taman Doa Bunda Maria Ratu', mark:'1', lat:-6.3884265, lng:106.888723, t:'07:40–08:20'},
   {n:'Santa Marta', full:'Taman Doa Santa Marta', mark:'2', lat:-6.3929433, lng:106.8968372, t:'08:40–09:20'},
-  {n:'Penolong Abadi', full:'Taman Doa Maria Bunda Penolong Abadi', mark:'3', lat:-6.4488048, lng:106.899567, t:'09:50–10:30'},
-  {n:'Pengurai Simpul Masalah', full:'Gua Maria Pengurai Simpul Masalah', mark:'4', lat:-6.5227021, lng:106.8759492, t:'11:00–11:40'},
-  {n:'Saung Berkah', full:'Saung Berkah (Gurame Terbang), lunch', mark:'L', lat:-6.467814, lng:106.8565532, t:'12:10–13:10'},
-  {n:'Sareng Para Rasul', full:'Bumi Maria Sareng Para Rasul', mark:'5', lat:-6.5434508, lng:106.8302772, t:'13:35–14:15'},
-  {n:'Michelle Bakery', full:'Michelle Bakery', mark:'B', lat:-6.6089873, lng:106.8102016, t:'14:50–15:10'},
-  {n:'Katedral Bogor', full:'Gua Maria Katedral Bogor', mark:'6', lat:-6.5969179, lng:106.7931299, t:'15:20 · Mass 17:00'},
+  {n:'Michelle Bakery', full:'Michelle Bakery Cibubur', mark:'B', lat:-6.3764131, lng:106.9000073, t:'09:30–09:50'},
+  {n:'Penolong Abadi', full:'Taman Doa Maria Bunda Penolong Abadi', mark:'3', lat:-6.4488048, lng:106.899567, t:'10:15–10:55'},
+  {n:'Pengurai Simpul Masalah', full:'Gua Maria Pengurai Simpul Masalah', mark:'4', lat:-6.5227021, lng:106.8759492, t:'11:25–12:05'},
+  {n:'Saung Berkah', full:'Saung Berkah (Gurame Terbang), lunch', mark:'L', lat:-6.467814, lng:106.8565532, t:'12:35–13:35'},
+  {n:'Sareng Para Rasul', full:'Bumi Maria Sareng Para Rasul', mark:'5', lat:-6.5434508, lng:106.8302772, t:'14:00–14:40'},
+  {n:'Katedral Bogor', full:'Gua Maria Katedral Bogor', mark:'6', lat:-6.5969179, lng:106.7931299, t:'15:15 · Mass 17:00'},
   {n:'Benhil', full:'Back in Benhil', mark:'E', lat:-6.2124396, lng:106.8122122, t:'19:30'}
 ];
 const LEGS = [
   {dep:'07:00', arr:'07:40', min:40, lo:30, hi:50, km:29.0, via:'Tol Jagorawi'},
   {dep:'08:20', arr:'08:40', min:18, lo:14, hi:22, km:5.7, via:'Raffles Hills'},
-  {dep:'09:20', arr:'09:50', min:30, lo:24, hi:40, km:16.1, via:'Tol Jagorawi'},
-  {dep:'10:30', arr:'11:00', min:28, lo:22, hi:40, km:10.9, via:'Jl. Pahlawan'},
-  {dep:'11:40', arr:'12:10', min:26, lo:20, hi:35, km:10.6, via:'Jl. Pahlawan'},
-  {dep:'13:10', arr:'13:35', min:24, lo:18, hi:35, km:11.1, via:'Jl. Raya Jakarta–Bogor'},
-  {dep:'14:15', arr:'14:50', min:35, lo:24, hi:55, km:10.3, via:'Jl. Raya Pajajaran'},
-  {dep:'15:10', arr:'15:20', min:10, lo:7, hi:16, km:3.0, via:'Jl. Ir. H. Juanda'},
+  {dep:'09:20', arr:'09:30', min:8, lo:7, hi:12, km:3.0, via:'Raffles Hills'},
+  {dep:'09:50', arr:'10:15', min:24, lo:20, hi:35, km:13.2, via:'Tol Jagorawi'},
+  {dep:'10:55', arr:'11:25', min:28, lo:22, hi:40, km:10.9, via:'Jl. Pahlawan'},
+  {dep:'12:05', arr:'12:35', min:26, lo:20, hi:35, km:10.6, via:'Jl. Pahlawan'},
+  {dep:'13:35', arr:'14:00', min:24, lo:18, hi:35, km:11.1, via:'Jl. Raya Jakarta–Bogor'},
+  {dep:'14:40', arr:'15:15', min:35, lo:24, hi:55, km:10.0, via:'Jl. Raya Jakarta–Bogor'},
   {dep:'18:15', arr:'19:30', min:75, lo:65, hi:100, km:57.4, via:'Tol Jagorawi'}
 ];
 const BENHIL = 'Gemilang Nicjor Fotocopy Benhil, Jl. Bendungan Hilir No.33, Jakarta';
-const GQ = [BENHIL, 'Taman Doa Bunda Maria Ratu', 'Taman Doa Santa Marta', 'Taman Doa Maria Bunda Penolong Abadi', 'Gua Maria Pengurai Simpul Masalah', 'Saung Berkah (Gurame Terbang)', 'Bumi Maria Sareng Para Rasul', 'Michelle Bakery Pajajaran', 'Gua Maria Katedral Bogor', BENHIL];
-const PID = ['', 'ChIJUzWABtjraS4RMEcnvvVhkZM', 'ChIJQVObfC_raS4RPeZ30bD7bUU', 'ChIJr-BiKwDraS4RK6extC21OpY', 'ChIJXc_k2t_BaS4RXhCYgGZeOkA', 'ChIJ_49sZL7BaS4RmzP2oComV8o', 'ChIJlVnreQrBaS4RC0h3tP8TL_I', 'ChIJbVZjI-fFaS4Rv67xVmerM_M', 'ChIJKY1bL7fFaS4R0cYABgrfJsE', ''];
+const GQ = [BENHIL, 'Taman Doa Bunda Maria Ratu', 'Taman Doa Santa Marta', 'Michelle Bakery Cibubur', 'Taman Doa Maria Bunda Penolong Abadi', 'Gua Maria Pengurai Simpul Masalah', 'Saung Berkah (Gurame Terbang)', 'Bumi Maria Sareng Para Rasul', 'Gua Maria Katedral Bogor', BENHIL];
+const PID = ['', 'ChIJUzWABtjraS4RMEcnvvVhkZM', 'ChIJQVObfC_raS4RPeZ30bD7bUU', 'ChIJa8dntqfsaS4R2bRCZ0qYklE', 'ChIJr-BiKwDraS4RK6extC21OpY', 'ChIJXc_k2t_BaS4RXhCYgGZeOkA', 'ChIJ_49sZL7BaS4RmzP2oComV8o', 'ChIJlVnreQrBaS4RC0h3tP8TL_I', 'ChIJKY1bL7fFaS4R0cYABgrfJsE', ''];
 const gm = stops => { const o = stops[0], d = stops[stops.length - 1], w = stops.slice(1, -1).map(i => STOPS[i].lat + ',' + STOPS[i].lng); const e = encodeURIComponent; return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + e(GQ[o]) + (PID[o] ? '&origin_place_id=' + PID[o] : '') + '&destination=' + e(GQ[d]) + (PID[d] ? '&destination_place_id=' + PID[d] : '') + (w.length ? '&waypoints=' + e(w.join('|')) : '') };
 const PARTS = [
-  {t:'Morning', s:'Benhil → Bunda Maria Ratu → Santa Marta → Penolong Abadi → Pengurai', stops:[0,1,2,3,4]},
-  {t:'Afternoon', s:'Pengurai → Saung Berkah → Sareng → Michelle Bakery → Katedral Bogor', stops:[4,5,6,7,8]},
+  {t:'Morning', s:'Benhil → Bunda Maria Ratu → Santa Marta → Michelle Bakery → Penolong Abadi', stops:[0,1,2,3,4]},
+  {t:'Afternoon', s:'Penolong Abadi → Pengurai → Saung Berkah → Sareng → Katedral Bogor', stops:[4,5,6,7,8]},
   {t:'Home', s:'Katedral Bogor → Benhil', stops:[8,9]}
 ];
 const TOWNS = [
@@ -219,7 +219,7 @@ function go(s, instant) {
   }
   const info = document.getElementById('info');
   if (!cur) {
-    info.innerHTML = `<div class="k">Whole route · 9 drives</div><h2>Benhil to Bogor and back</h2><div class="big">${fmt(total)}</div><div class="sub">driving · about ${Math.round(totalKm)} km</div><div class="row"><span>Leave <b>07:00</b></span><span>At Katedral Bogor <b>~15:20</b></span><span>Mass <b>17:00</b></span><span>Home <b>~19:30</b></span></div>`;
+    info.innerHTML = `<div class="k">Whole route · 9 drives</div><h2>Benhil to Bogor and back</h2><div class="big">${fmt(total)}</div><div class="sub">driving · about ${Math.round(totalKm)} km</div><div class="row"><span>Leave <b>07:00</b></span><span>At Katedral Bogor <b>~15:15</b></span><span>Mass <b>17:00</b></span><span>Home <b>~19:30</b></span></div>`;
   } else {
     const l = LEGS[cur - 1], a = STOPS[cur - 1], b = STOPS[cur];
     info.innerHTML = `<div class="k">Drive ${cur} of ${LEGS.length}</div><h2>${a.n} → ${b.n}</h2><div class="big">${fmt(l.min)}</div><div class="sub">typically ${l.hi < 60 ? l.lo + '–' + l.hi + ' min' : fmt(l.lo) + ' – ' + fmt(l.hi)} · ${l.km.toFixed(1)} km${l.via ? ' · via ' + l.via : ''}</div><div class="row"><span>Leave <b>${l.dep}</b></span><span>Arrive <b>${l.arr}</b></span></div><div class="row sub"><span>Next: ${b.full} · ${b.t}</span></div><a class="go" href="${gm([cur - 1, cur])}" rel="noopener">Open this drive in Google Maps ↗</a>`;
