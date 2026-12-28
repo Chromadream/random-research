@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Changi whisky shopping list</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0a14);--ink:light-dark(#2a0a1b,#f8e9f0);--soft:light-dark(#6d4a5b,#cfaebe);--line:light-dark(#e6d3dc,#4a2638);--tint:light-dark(#faeff4,#2b1220);--port:#4d0f2f;--mint:#b5f2d0;--link:light-dark(#8a1550,#ff9cc8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px)}.in{max-width:900px;margin:auto}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 18px;font-weight:700}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px}h3{font-size:21px;line-height:1.2;margin:0}
+p{margin:0 0 14px;max-width:66ch}
+button{font:500 16px/1.2 Outfit,system-ui,sans-serif;cursor:pointer}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--port);color:#fff}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.pick button{min-height:52px;padding:8px 10px;border:1px solid #a86687;border-radius:8px;background:transparent;color:#fff}
+.pick button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#2a0a1b}
+#shelf{display:block;width:100%;height:auto;max-height:300px;margin-top:14px}
+.sum{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;margin-top:16px}
+.sum b{font-size:36px;line-height:1.1}.sum span{font-size:18px}
+.bar{height:14px;background:#7d3558;border-radius:7px;margin:14px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mint)}
+.hero small{font-size:15px;color:#f3d5e2}
+</style>
+<header class="hero band"><div class="in">
+<h1>Changi whisky shopping list</h1>
+<div class="pick" role="group" aria-label="Plan"><button id="p-a" data-p="a">A: Nikka Grandes</button><button id="p-b" data-p="b">B: Kavalan Port</button></div>
+<div class="pick" role="group" aria-label="Gift"><button id="g-h" data-g="hibiki">Gift: Hibiki</button><button id="g-c" data-g="chivas">Gift: Chivas</button></div>
+<svg id="shelf" viewBox="0 0 360 210" role="img" aria-label="Bottles in the selected plan"></svg>
+<div aria-live="polite"><div class="sum"><b id="sgd"></b><span id="aud"></span></div>
+<div class="bar"><i id="fill"></i></div><small id="vol"></small></div>
+</div></header>
+
+<style>
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:18px 0;border-top:1px solid var(--line)}
+.item .pr{font-size:24px;font-weight:700;white-space:nowrap}
+.item p{margin:0;color:var(--soft)}.item .code{color:var(--ink);font-weight:500}
+.item a{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;border-radius:8px;background:var(--port);color:#fff;font-weight:500;text-decoration:none}
+:root[data-theme=dark] .item a{background:#8a1f58}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .item a{background:#8a1f58}}
+.ask{background:var(--tint)}.ask p{font-size:22px;line-height:1.35;font-weight:500;margin-bottom:12px}
+</style>
+<section class="band ask"><div class="in">
+<h2>Ask the clerk</h2>
+<p>“Do you have these in Terminal 1? I'm flying to Melbourne at 01:45. Can you deliver them to the boarding gate?”</p>
+<div>Pay at least 90 minutes before departure: <b>by 00:15 for a 01:45 flight.</b></div>
+</div></section>
+<main class="band"><div class="in">
+<h2 id="lt"></h2><div id="list"></div>
+</div></main>
+
+<style>
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{text-align:left;padding:12px 8px 12px 0;border-top:1px solid var(--line);vertical-align:top}
+thead th{border:0;color:var(--soft);font-weight:500}td:last-child,th:last-child{text-align:right;padding-right:0}
+</style>
+<section class="band ask"><div class="in">
+<h2>All four options</h2>
+<table><thead><tr><th>For me</th><th>Gift</th><th>Litres</th><th>Total</th></tr></thead><tbody id="all"></tbody></table>
+</div></section>
+
+<style>ol,ul{padding-left:22px;margin:10px 0 0}li{margin-bottom:10px;max-width:66ch}</style>
+<section class="band"><div class="in">
+<h2>If something is sold out</h2>
+<ul><li><b>Both Grandes gone:</b> switch to plan B.</li>
+<li><b>Only one Grande left:</b> switch to plan B, or take that Grande, the Hakushu below and the gift (2.1L). Don't add the 1L Kavalan to a Grande and a gift: that's 2.4L.</li></ul>
+<div id="backup" style="margin-top:18px"></div>
+</div></section>
+<section class="band ask"><div class="in">
+<h2>Getting it on the plane</h2>
+<ol><li>Buy first, drinks after.</li>
+<li>Don't carry the bottles to the gate. For Australia flights, Changi bottles over 100ml are collected by gate delivery after security. That wording is Singapore Airlines'; confirm it for Scoot with the shop.</li>
+<li>Head to the gate around 01:00. Scoot closes it 15 minutes before departure.</li>
+<li>Keep the bag sealed, with its receipt, until you're through Melbourne.</li>
+<li>Stay under 2.25L per adult. Over that, duty applies to all the alcohol, not only the extra.</li></ol>
+</div></section>
+<footer class="band"><div class="in"><p style="color:var(--soft)">iShopChangi online prices checked 28 December 2026. A$ at about 1.18 per S$. Shelf prices and Terminal 1 stock may differ. Online orders need 12 hours' notice and are normally picked up at a collection centre, so ask about gate delivery before ordering that way.</p></div></footer>
+
+<script>
+{
+const U='https://www.ishopchangi.com/en/product/',R=1.18;
+const P={
+yoichi:{n:'Nikka Yoichi Single Malt Grande',s:'Yoichi',l:.7,abv:'48%',c:125,d:'Smoky, travel exclusive',m:'MP00157988',u:'yoichi-single-malt-grande-700ml-48---travel-retail-exclusive--mp00157988',f:'#d9e6ee',t:'#1d3a4d'},
+miya:{n:'Nikka Miyagikyo Single Malt Grande',s:'Miyagikyo',l:.7,abv:'48%',c:125,d:'Sherried and fruity, travel exclusive',m:'MP00157987',u:'miyagikyo-single-malt-grande-700ml-48---travel-retail-exclusive--mp00157987',f:'#f3c9d3',t:'#6b1730'},
+port:{n:'Kavalan Solist Port, single cask strength',s:'Solist Port',l:1,abv:'57.1%, varies by cask',c:174.5,d:'Rich, strong, port cask',m:'MP00146199',u:'kavalan-solist-port-single-cask-strength-single-malt-whisky-1000ml-57-1--mp00146199',f:'#ff8f7a',t:'#4d0f2f'},
+hibiki:{n:"Hibiki Harmony Master Select, travel retail",s:'Hibiki',l:.7,abv:'43%',c:150,d:'Gift. Limit of 1 per passenger',m:'MP00089070',u:'hibiki-harmony-master-select-700ml-43---travel-retail--mp00089070',f:'#c9b6f2',t:'#33206b',dec:1},
+chivas:{n:'Chivas Regal Mizunara',s:'Chivas',l:.7,abv:'40%',c:74,d:'Gift. Partly finished in Japanese oak',m:'MP00138177',u:'chivas-regal-mizunara-700ml-40--mp00138177',f:'#a9d8f5',t:'#12405f',dec:1},
+haku:{n:"Hakushu Distiller's Reserve",s:'Hakushu',l:.7,abv:'43%',c:113.1,d:'Backup. Fresh, light smoke',m:'MP00089082',u:'hakushu-distiller-s-reserve-700ml-43--mp00089082'}};
+const M={a:['yoichi','miya'],b:['port']},N={a:'Yoichi + Miyagikyo',b:'Kavalan Port 1L'};
+const $=i=>document.getElementById(i),sg=x=>'S$'+(x%1?x.toFixed(2):x),au=x=>'A$'+Math.round(x*R);
+const card=k=>{const p=P[k];return `<article class="item"><h3>${p.n}</h3><div class="pr">${sg(p.c)}</div><p>${p.l==1?'1L':'700ml'}, ${p.abv}. ${p.d}</p><p>${au(p.c)}</p><p class="code">Item ${p.m}</p><a href="${U+p.u}" target="_blank" rel="noopener">Open on iShopChangi</a></article>`};
+const tot=ks=>ks.reduce((t,k)=>[t[0]+P[k].c,t[1]+P[k].l],[0,0]);
+const bottle=(k,x)=>{const p=P[k],h=p.l==1?178:p.dec?132:150,w=p.l==1?80:p.dec?88:72,y=196-h,c=x-w/2,s=p.dec?26:34;
+return `<rect x="${x-13}" y="${y}" width="26" height="18" rx="3" fill="#fff"/><path d="M${x-10} ${y+18}h20v14C${x+10} ${y+s+8} ${c+w} ${y+s+8} ${c+w} ${y+s+30}V188q0 8-8 8H${c+8}q-8 0-8-8V${y+s+30}C${c} ${y+s+8} ${x-10} ${y+s+8} ${x-10} ${y+32}z" fill="${p.f}"/><rect x="${c}" y="122" width="${w}" height="46" fill="#fff"/><text x="${x}" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="${p.t}">${p.s}</text><text x="${x}" y="159" text-anchor="middle" font-size="13" fill="${p.t}">${p.l==1?'1L':'700ml'}</text>`};
+let st={p:'a',g:'hibiki'};
+try{const o=JSON.parse(localStorage.getItem('changi-list'));if(M[o.p]&&P[o.g]&&o.g!='haku')st=o}catch(e){}
+const draw=()=>{const ks=[...M[st.p],st.g],[c,l]=tot(ks);
+document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==st.p));
+document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==st.g));
+$('shelf').innerHTML='<rect y="196" width="360" height="6" fill="#a86687"/>'+ks.map((k,i)=>bottle(k,360*(i+1)/(ks.length+1)+(ks.length==3?(i-1)*14:0))).join('');
+$('sgd').textContent=sg(c);$('aud').textContent='about '+au(c);$('fill').style.width=l/2.25*100+'%';
+$('vol').textContent=l.toFixed(1)+'L of the 2.25L Australian allowance';
+$('lt').textContent=ks.length+' bottles to show';$('list').innerHTML=ks.map(card).join('')};
+document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p)st.p=b.dataset.p;else st.g=b.dataset.g;try{localStorage.setItem('changi-list',JSON.stringify(st))}catch(e){}draw()}));
+$('all').innerHTML=['a','b'].flatMap(p=>['hibiki','chivas'].map(g=>{const[c,l]=tot([...M[p],g]);return `<tr><td>${N[p]}</td><td>${P[g].s}</td><td>${l.toFixed(1)}</td><td><b>${sg(c)}</b><br>${au(c)}</td></tr>`})).join('');
+$('backup').innerHTML=card('haku');draw();
+}
+</script>
+</body>
+</html>
