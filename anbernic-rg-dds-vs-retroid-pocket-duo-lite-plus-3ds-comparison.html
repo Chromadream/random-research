@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RG DDS vs Pocket Duo Lite Plus for 3DS</title>
+<title>RG DDS vs Retroid Pocket Duo for 3DS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1226);--ink:light-dark(#121a33,#e8ecf8);--mut:light-dark(#525d78,#a4adc6);--blue:#1f3b9c;--blue2:light-dark(#e9eefc,#18214a);--ice:light-dark(#d9eff7,#16323d);--red:#e8412c;--line:light-dark(#d9deea,#2a3358);--dds:#2f55d4;--rp:#1b9cc4}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1226);--ink:light-dark(#121a33,#e8ecf8);--mut:light-dark(#525d78,#a4adc6);--blue:#1f3b9c;--blue2:light-dark(#e9eefc,#18214a);--ice:light-dark(#d9eff7,#16323d);--red:#e8412c;--line:light-dark(#d9deea,#2a3358);--dds:#2f55d4;--rp:#1b9cc4;--duo:#e8412c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -30,239 +30,217 @@ th{font-family:Rubik,sans-serif;font-weight:600}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-
 <style>
 .hero{background:var(--blue);color:#fff;padding:40px 0 44px}
 .hero .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center}
-.hero h1{font-size:clamp(32px,4.6vw,50px)}
+.hero h1{font-size:clamp(32px,4.4vw,48px)}
 .hero p{color:#d6def8}
-.kick{font-size:14px;color:#aebcf0;margin-bottom:12px}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
-.pick div{background:#ffffff14;border-radius:10px;padding:14px}
-.pick b{display:block;font-family:Rubik,sans-serif;font-size:18px;margin-bottom:4px}
-.pick span{font-size:14px;color:#d6def8;line-height:1.45;display:block}
+.kick{font-size:14px;color:#c3cef5;margin-bottom:12px}
 .fig{background:#0b1640;border-radius:16px;padding:16px}
 .fig svg{width:100%;display:block}
-.fig .cap{font-size:13px;color:#aebcf0;margin-top:8px}
-@media(max-width:860px){.hero .g{grid-template-columns:1fr}}
+.cap{font-size:13px;color:#c3cef5;margin-top:8px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.pick div{background:#ffffff14;border-radius:10px;padding:16px}
+.pick b{display:block;font:600 19px/1.2 Rubik,sans-serif;margin-bottom:6px}
+.pick span{font-size:15px;color:#dfe6fb;line-height:1.5}
+@media(max-width:860px){.hero .g,.pick{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header class="hero">
- <div class="w g">
+<header class="hero"><div class="w">
+ <div class="g">
   <div>
-   <div class="kick">Dual-screen research · December 2026</div>
-   <h1>For 3DS, the RG DDS is the one shaped like a 3DS</h1>
-   <p>The Duo Lite Plus draws a sharper, cheaper picture, but in a 16:9 frame. Both are 60&nbsp;Hz LCD clamshells with 6,000&nbsp;mAh batteries and enough chip for full-speed 3DS. The real difference is geometry: the DDS's panels are exactly 3× a 3DS, top and bottom, so the image fills both screens edge to edge at matching heights. The Lite Plus's bottom screen is a perfect 4×, but its top is 16:9, so 3DS sits pillarboxed.</p>
-   <div class="pick">
-    <div><b>Anbernic RG DDS</b><span>Buy it if you want a dedicated 3DS XL replacement: native 5:3 top, stick in the Circle Pad spot, built-in stylus. $299.99.</span></div>
-    <div><b>Retroid Pocket Duo Lite Plus</b><span>Buy it if price, weight and GammaOS matter more than a bar-free top screen. Sharper 4× image, 50+ g lighter. $219.</span></div>
-   </div>
+   <div class="kick">Updated 30 December 2026 · first published 15 December</div>
+   <h1>The OLED Pocket Duo is worth the extra $50, and it is now the safer 3DS buy</h1>
+   <p>Let the 3DS picture fill the height of the Duo's top screen and both images come out 2.70" tall: the matched pair a real 3DS has, about 7% larger than a New 3DS XL. The Lite Plus can't quite do that, and the Thor is a long way off.</p>
+   <p>The RG DDS is still the most faithful 3DS shape, with the better stick position and more power. But 28 of 61 owner-posted storage readings show wear a new chip shouldn't have, and Anbernic hasn't explained it.</p>
   </div>
-  <div class="fig">
-   <svg id="scale" viewBox="0 0 640 420" role="img" aria-label="Screen pairs drawn to scale with the 3DS image area"></svg>
-   <div class="cap">Drawn to scale from panel sizes and resolutions. Red = where a 3DS image lands (DDS at 3×, Duo Lite Plus at integer 4×, Thor filling height). Outline = the panel. New 3DS XL for reference.</div>
-  </div>
+  <div class="fig"><svg id="scale" viewBox="0 0 640 300" role="img" aria-label="Screens of the New 3DS XL, RG DDS, Pocket Duo, Duo Lite Plus and AYN Thor drawn to the same scale with the 3DS image shown on each"></svg>
+  <div class="cap">All to one scale. Red is the 3DS image, the outline is the panel. The two Duos and the Thor are shown filling the top screen's height.</div></div>
  </div>
-</header>
+ <div class="pick">
+  <div><b>Retroid Pocket Duo, $269</b><span>The pick if you'll have a Retroid. Matched image heights, 120 Hz OLED, 351 g.</span></div>
+  <div><b>Anbernic RG DDS, $299.99</b><span>The pick if the stick must sit where the Circle Pad was. Hold off until the storage question is answered.</span></div>
+  <div><b>Pocket Duo Lite Plus, $219</b><span>Only if you want the slim in-line shoulders, or $50 matters more than the screens.</span></div>
+ </div>
+</div></header>
 
 <style>
-.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.nav .scroll{display:flex;gap:18px;padding:12px 20px;max-width:1240px;margin:0 auto;font-size:14px;white-space:nowrap}
-.nav a{text-decoration:none;color:var(--mut)}.nav a:hover{color:var(--ink)}
-@media(max-width:900px){.nav{position:static}}
+.log{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 36px}
+.log div{padding:14px 0;border-bottom:1px solid var(--line)}
+.log p{margin:4px 0 0}
 </style>
-<nav class="nav"><div class="scroll"><a href="#geometry">Screen geometry</a><a href="#perf">3DS performance</a><a href="#controls">Controls &amp; body</a><a href="#software">Software</a><a href="#specs">Full specs</a><a href="#verdict">Verdict</a><a href="#sources">Sources</a></div></nav>
+<section id="new"><div class="w">
+ <h2>What changed in two weeks</h2>
+ <div class="log">
+  <div><h3>18 Dec: DDS firmware V1.6.27</h3><p>Adds the Azahar RF emulator, a Turnip A22 graphics driver and a tool that resets emulator settings.</p></div>
+  <div><h3>23 Dec: worn storage reports</h3><p>A new RG DDS read 40 to 50% used. Dozens more readings followed, across several Anbernic and Mangmi models.</p></div>
+  <div><h3>24 Dec: GammaOS 1.5.2</h3><p>Adds the Duo, the Lite Plus and the RG DDS, for paying supporters first. The Duo build was then paused over a top-screen colour flicker.</p></div>
+  <div><h3>Mid Dec: Thread3D announced</h3><p>A 3DS emulator written from scratch by the Cocoon team. First build is supporters only; planned to stay free.</p></div>
+ </div>
+ <h3 style="margin-top:28px">Corrections to the first version</h3>
+ <ul>
+  <li>It said the OLED Duo shares a milder form of the Thor's shape problem. Wrong: at full height its two images match.</li>
+  <li>It said tuned Azahar fixed Dark Moon and Samus Returns on the Lite Plus. The Dark Moon result came from the emulator now known as Thread3D, and Samus Returns was never shown to be fixed that way.</li>
+  <li>It said all these devices simply run 3DS at full speed. Most games do; the heavy ones still need care on the Retroid chip.</li>
+ </ul>
+</div></section>
 
 <style>
-.bars{display:grid;gap:14px;margin-top:20px}
-.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:12px;align-items:center}
-.bar .t{height:26px;background:var(--blue2);border-radius:6px;position:relative;overflow:hidden}
-.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--c,var(--blue));border-radius:6px}
-.bar .t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);left:50%}
+.bars{display:grid;gap:14px;margin:20px 0}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4em;gap:12px;align-items:center}
+.t{height:26px;background:var(--blue2);border-radius:6px;position:relative}
+.t i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 .bar b{font-family:Rubik,sans-serif;text-align:right}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:22px}
 .card{background:var(--blue2);border-radius:12px;padding:18px}
-.card.rp{background:var(--ice)}
-@media(max-width:600px){.bar{grid-template-columns:1fr 3.5em}.bar span{grid-column:1/-1}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 3.5em;gap:4px 12px}.bar span{grid-column:1/-1}}
 </style>
-<section id="geometry"><div class="w">
- <h2>Screen geometry is the whole argument</h2>
- <p>A real 3DS draws 400×240 on top and 320×240 below at the same pixel pitch, so both images are the same height. That matched height is what your Thor and Pocket DS get wrong: a big 16:9 top over a small bottom. Here is the top image height divided by the bottom image height on each device (1.00 = how a 3DS looks).</p>
- <div class="bars" id="hbars"></div>
- <p class="small mut">Computed from published diagonals and resolutions. Thor figures use its 6" 1080p top and 3.92" 1240×1080 bottom, with 3DS filling height on top and width on the bottom.</p>
-
+<section id="fit"><div class="w">
+ <h2>Screen fit: the Duo matches, a little larger than life</h2>
+ <p>A 3DS shows both images at the same height. This is the top image's height divided by the bottom's; the line at 1.00 is a real 3DS.</p>
+ <div class="bars" id="hb"></div>
  <div class="cards">
-  <div class="card"><h3>RG DDS: exact 3× on both</h3><p>1200×720 top and 960×720 bottom are precisely three times 400×240 and 320×240, at about 300 PPI on both panels. The 3DS image fills each screen with no bars and no stretching, and the two images come out the same height (2.42" vs 2.40"). Sizes are 4.7" and 4.0", just under a New 3DS XL's 4.88" and 4.18".</p><p class="mut small">Catch: DS lands at 3.75× on the bottom panel, so DS is either non-integer full-screen or 3× with borders. You already cover DS with the RG DS Plus and DS Lite.</p></div>
-  <div class="card rp"><h3>Duo Lite Plus: perfect bottom, boxed top</h3><p>The 4.2" 1280×960 bottom is exactly 4× a 3DS bottom screen. The 5.5" 1080p top fits a 1600×960 4× image with 160 px bars each side, which measures 4.66" diagonal: nearly the DDS's 4.7", but at 4× instead of 3×. At 4× the top image is 5% shorter than the bottom one; stretching to 4.5× (non-integer, 1800×1080) makes it 7% taller.</p><p class="mut small">Bonus: DS is a clean 5× on the bottom. The top's 16:9 panel also suits widescreen systems, which the DDS's 5:3 top does not.</p></div>
+  <div class="card"><h3>Pocket Duo</h3><p>Filling the height gives a 5.24" image over a 4.5" one. That is 4.5× on top, so not a whole-number scale, but at 400 pixels per inch it should be hard to see. A strict 4× top image shrinks to 4.66" and loses the match. The side bars are black pixels on OLED.</p></div>
+  <div class="card"><h3>RG DDS</h3><p>Exactly 3× on both screens, no bars at all, 4.7" over 4.0". That is about 4% smaller than a New 3DS XL. If bars or fractional scaling bother you, nothing else here removes them.</p></div>
+  <div class="card"><h3>Duo Lite Plus</h3><p>The same top panel size over a smaller 4.2" bottom. You choose between a top image 7% too tall or 5% too short, with LCD-grey bars either way.</p></div>
+ </div>
+ <p class="small mut">Calculated from published panel sizes and resolutions.</p>
+</div></section>
+
+<section id="oled"><div class="w">
+ <h2>What $50 buys over the Lite Plus</h2>
+ <p>Same Q-7790 chip, memory, storage and battery size, so 3DS performance should be the same. The money goes into the parts you look at and hold.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Difference</th><th>Pocket Duo, $269</th><th>Duo Lite Plus, $219</th></tr></thead><tbody id="up"></tbody></table></div>
+ <div class="cards">
+  <div class="card"><h3>Against the Duo</h3><p>Some owners report the top screen leaning red and the bottom blue; one built a free correction app, and another calls the shift on theirs minuscule. GammaOS for the Duo is paused, while the Lite Plus build is unaffected.</p></div>
+  <div class="card"><h3>Against both Retroids</h3><p>The D-pad sits above the left stick, so your thumb reaches down for movement in most 3DS games. There is no stylus in the body. Neither problem goes away by spending more.</p></div>
  </div>
 </div></section>
 
 <style>
-.perf{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
-.perf ul{margin:0;padding-left:1.1em}.perf li{margin-bottom:6px}
-.chip{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-.chip div{flex:1 1 220px;border:1px solid var(--line);border-radius:10px;padding:14px}
-.chip b{font-family:Rubik,sans-serif;font-size:26px;display:block}
+.stk{display:flex;height:54px;border-radius:8px;overflow:hidden;margin:18px 0 8px}
+.stk i{display:grid;place-items:center;font:600 16px Rubik,sans-serif;color:#fff}
+.key{display:flex;font-size:13px}.key span{padding-right:4px}
 </style>
-<section id="perf"><div class="w">
- <h2>Both run 3DS at full speed. The DDS has more chip; the Lite Plus has more tuned software.</h2>
- <div class="chip">
-  <div><b>~20%</b>faster in Geekbench for the DDS's Snapdragon G2 Gen 2 over the Lite Plus's Dragonwing Q-7790, per a Reddit benchmark cited by Retro Handhelds</div>
-  <div><b>~50%</b>faster in AnTuTu for the same pair, mostly GPU (Adreno A22 vs Adreno 722)</div>
-  <div><b>3× vs 4×</b>native-fit internal resolution: the DDS doesn't need more than 3×; the Lite Plus ran 4× in every 3DS game Retro Game Corps tested</div>
- </div>
- <div class="perf">
-  <div class="card"><h3>RG DDS in reviews</h3><ul>
-   <li>Mario 3D Land, Mario Kart 7 and Ocarina of Time 3D run well at 3× (Gardiner Bryant).</li>
-   <li>Luigi's Mansion: Dark Moon and Metroid: Samus Returns showed shader stutter and timing issues in Azahar.</li>
-   <li>New Super Mario Bros. 2 locked at 30 fps on AzaharPlus (Retro Handhelds).</li>
-   <li>Retro Game Corps: 3× in Azahar RF with custom Turnip drivers, few stutters; testing "not comprehensive".</li>
-   <li>Headroom beyond 3DS: Xbox at 2× runs very well, Switch via Eden mostly fine, BotW 20–30 fps.</li>
-  </ul></div>
-  <div class="card rp"><h3>Duo Lite Plus in reviews</h3><ul>
-   <li>Every 3DS game tested ran full speed at 4× in Azahar RF (Retro Game Corps).</li>
-   <li>Mario Kart 7 at 3×, Samus Returns at 4×, OoT3D runs well (Gardiner Bryant).</li>
-   <li>GammaOS's tuned azahar-nano removed shader stutter on this chip.</li>
-   <li>A new, unreleased 3DS emulator ran Dark Moon at 4×/60 fps and Pokémon ORAS/USUM at 6×. The DDS review showed the same unnamed emulator.</li>
-   <li>Switch is unreliable here; PS2/GC mostly fine at 2×, PSP at 4×.</li>
-  </ul></div>
- </div>
- <p class="mut" style="margin-top:18px">Read: the games that stutter on the DDS (Dark Moon, Samus Returns) are the ones Gardiner Bryant fixed on the Lite Plus with azahar-nano, which points at software, not silicon. The G2 Gen 2's Cortex-X4 prime core is the stronger CPU for a CPU-bound emulator like Azahar, so the DDS should match or beat the Lite Plus once it gets the same tuning.</p>
-</div></section>
-
-<section id="controls"><div class="w">
- <h2>The DDS copies the 3DS XL's hands; the Lite Plus copies a DS</h2>
- <div class="scroll"><table class="stack">
-  <thead><tr><th>For 3DS play</th><th>Anbernic RG DDS</th><th>Retroid Pocket Duo Lite Plus</th></tr></thead>
-  <tbody id="ctl"></tbody>
- </table></div>
-</div></section>
-
-<section id="software"><div class="w">
- <h2>Software risk sits on the Anbernic side</h2>
+<section id="storage"><div class="w">
+ <h2>The RG DDS storage problem is unresolved</h2>
+ <p>Storage chips report how much of their rated life is gone. A new one should read 0 to 10%. These are 61 RG DDS readings collected by Tech Tactician up to 27 December.</p>
+ <div class="stk" id="stk"></div><div class="key" id="key"></div>
  <div class="cards">
-  <div class="card"><h3>RG DDS</h3><p>Android 16 with the RG Home frontend, a control centre for performance profiles (Eco, Balanced, Turbo) and fan curve, a lock-focus-to-top option, separate apps per screen and a remappable RG/AI button. Cocoon and iiSU frontends recreate 3DS-style menus.</p><p><b>Azahar:</b> on 26 Oct 2026 the Azahar team withdrew official support for every Anbernic device after Anbernic marketed the DDS with AzaharPlus, a fork with built-in decryption. Azahar still installs and runs; bugs specific to Anbernic hardware just won't be investigated by upstream.</p><p class="mut">Early rough edges: the DDS Launcher isn't the default, the system keyboard doesn't appear on the lower screen, and hakuX couldn't be set as the Xbox default (Retro Handhelds). No GammaOS build confirmed yet.</p></div>
-  <div class="card rp"><h3>Duo Lite Plus</h3><p>Android 16 with Retroid's launcher; double-tap Home for per-screen off, brightness, volume, performance and fan mode. No games preinstalled.</p><p><b>GammaOS</b> is getting a Lite Plus build. Its Nano mode draws emulators straight to the display, trimming Android overhead and improving latency and frame pacing, and it ships the tuned azahar-nano. You already run GammaOS on the RG DS Plus, so the workflow carries over.</p><p class="mut">Retroid has also announced mainline Linux work for the Duo family.</p></div>
+  <div class="card"><h3>8 GB fares worse so far</h3><p>2 of 14 readings from the 8 GB model look new, against 25 of 34 from the 12 GB. Fourteen is too few to be sure.</p></div>
+  <div class="card"><h3>Retroid looks clean</h3><p>All 82 readings from AYN, AYANEO, KONKR and Retroid devices were 0 to 10%, the Pocket Duo among them.</p></div>
+  <div class="card"><h3>What isn't known</h3><p>Nobody has proved the chips are recycled, and wear is not the same as imminent failure. Owners who post are not a random sample. No Anbernic statement had been found by 27 December.</p></div>
  </div>
+ <p><b>If you buy one:</b> check the reading on day one. FlashScope may show "Unavailable" on the DDS, in which case an ADB command is needed. Anbernic is reported to accept returns only within 15 days of delivery.</p>
+</div></section>
+
+<section id="perf"><div class="w">
+ <h2>3DS performance: the DDS has headroom, the Duo needs tuning in heavy games</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Game</th><th>RG DDS</th><th>Pocket Duo (same chip as Lite Plus)</th></tr></thead><tbody id="g3"></tbody></table></div>
+ <p>These come from different testers, emulator builds and drivers, so read them as a guide, not a benchmark. Retro Game Corps found every 3DS game it tried on the Lite Plus ran full speed at 4× in Azahar RF.</p>
+ <h3 style="margin-top:28px">Beyond 3DS the gap is wide</h3>
+ <p>One owner ran both side by side (12 GB DDS, 8 GB Duo). Frames per second:</p>
+ <div class="scroll"><table><thead><tr><th>Game</th><th>RG DDS</th><th>Duo</th></tr></thead><tbody id="gx"></tbody></table></div>
+ <p>An 8 Gen 2 Thor already covers this ground, so it only counts if you want one device for everything.</p>
 </div></section>
 
 <section id="specs"><div class="w">
- <h2>Full specs side by side</h2>
- <div class="scroll"><table class="stack">
-  <thead><tr><th>Spec</th><th>Anbernic RG DDS</th><th>Retroid Pocket Duo Lite Plus</th></tr></thead>
-  <tbody id="spec"></tbody>
- </table></div>
- <p class="small mut">USD list prices before shipping; both ship from China, so add freight and GST for Australia. Lite Plus weight: Retroid's Lite chassis spec is 372 g; one Retro Game Corps summary reported about 317 g.</p>
+ <h2>All three side by side</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Spec</th><th>RG DDS</th><th>Pocket Duo</th><th>Duo Lite Plus</th></tr></thead><tbody id="sp"></tbody></table></div>
+ <p class="small mut">US dollar list prices before shipping and tax.</p>
 </div></section>
 
-<style>
-.verdict{background:var(--blue);color:#fff;border-top:0}
-.verdict p{color:#d6def8}
-.verdict .card{background:#ffffff14}
-.verdict .card p{color:#e6ebfb}
-</style>
-<section id="verdict" class="verdict"><div class="w">
- <h2>Verdict for your shelf</h2>
- <p>Your complaint about the Thor and Pocket DS is shape, not power, and that is exactly what the DDS fixes and the Lite Plus only half-fixes. With the Thor, Pocket S2 and Odin-class devices already covering widescreen and heavier systems, the DDS's 5:3 top costs you nothing. It's the closest anything gets to a bigger New 3DS XL.</p>
+<style>.v{background:var(--blue);color:#fff;border:0}.v p{color:#e3e9fc}.v .card{background:#ffffff14}</style>
+<section id="verdict" class="v"><div class="w">
+ <h2>Verdict</h2>
+ <p>If a Retroid is back on the table, buy the OLED Duo and skip the Lite Plus. It fixes the size mismatch that spoils 3DS on the Thor, on better screens than the DDS, for less money and without the storage question.</p>
  <div class="cards">
-  <div class="card"><h3>Pick the RG DDS if…</h3><p>3DS is the job. Bar-free 3× on both screens at matched heights, stick where the Circle Pad was, stylus in the body, gyro, the stronger chip. Accept the weight (about 428 g, close to 100 g over a New 3DS XL), $80 more, an audible fan in heavy games, and Azahar fixes coming from forks, not upstream.</p></div>
-  <div class="card"><h3>Pick the Duo Lite Plus if…</h3><p>You want the cheaper, lighter, flatter device with GammaOS and the best-tuned 3DS software today, and can live with pillarboxed 3DS on top and the stick under the D-pad. Its build is the most praised of the pair, but it's still a Retroid in feel and look, which has never been your favourite.</p></div>
+  <div class="card"><h3>Choose the DDS instead if</h3><p>You'd resent the low stick every session, or want a stylus in the body and no bars. Wait for Anbernic's answer first; the 12 GB model has the better readings so far.</p></div>
+  <div class="card"><h3>What would change this</h3><p>A clear Anbernic explanation or replacement offer would bring the DDS level. A GammaOS fix for the Duo's flicker, or a public Thread3D release, would strengthen the Duo.</p></div>
  </div>
- <p style="margin-top:18px">Neither is a step up in display: both are 60 Hz LCDs with similar ghosting. If OLED matters, the standard Retroid Pocket Duo is the one to look at, with the same Thor-style shape issue in a milder form (5.5" 16:9 over 4.5" 4:3).</p>
 </div></section>
 
-<section id="sources"><div class="w">
- <h2>Sources</h2>
- <p class="mut small">Video reviews (Retro Game Corps, Nittrx, Kingmi Mobile) are covered through their written summaries below rather than watched directly. No measured RG DDS battery runtime has been published yet.</p>
- <ul id="src"></ul>
-</div></section>
+<section id="sources"><div class="w"><h2>Sources</h2>
+ <p class="small mut">Video reviews are covered through written summaries, not watched. No measured RG DDS battery life was found.</p>
+ <ul id="src"></ul></div></section>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-// panel dims (inches): [w,h] panel, [w,h] image
+const inch=(w,h,d,x,y)=>{const p=Math.hypot(w,h)/d;return [x/p,y/p]};
 const D=[
- {n:'New 3DS XL',c:'#8fa0d8',top:[4.185,2.511],ti:[4.185,2.511],bot:[3.344,2.508],bi:[3.344,2.508]},
- {n:'RG DDS',c:'#2f55d4',top:[4.03,2.418],ti:[4.03,2.418],bot:[3.2,2.4],bi:[3.2,2.4]},
- {n:'Duo Lite+',c:'#1b9cc4',top:[4.794,2.697],ti:[3.995,2.397],bot:[3.36,2.52],bi:[3.36,2.52]},
- {n:'AYN Thor',c:'#7a7f95',top:[5.23,2.94],ti:[4.90,2.94],bot:[2.957,2.575],bi:[2.957,2.217]}
-];
-const sv=$('#scale'),S=58,cw=160;
-let g='';
-D.forEach((d,i)=>{
- const cx=cw*i+cw/2,ty=30;
- const tw=d.top[0]*S/2.1,th=d.top[1]*S/2.1; // scale down to fit 4 columns
- const k=S/2.1;
- const tiw=d.ti[0]*k,tih=d.ti[1]*k,bw=d.bot[0]*k,bh=d.bot[1]*k,biw=d.bi[0]*k,bih=d.bi[1]*k;
- const by=ty+Math.max(...D.map(x=>x.top[1]*k))+28;
- g+=`<text x="${cx}" y="18" fill="#fff" font-family="Rubik,sans-serif" font-size="15" text-anchor="middle">${esc(d.n)}</text>`;
- g+=`<rect x="${cx-tw/2}" y="${ty}" width="${tw}" height="${th}" rx="2" fill="#13204f" stroke="${d.c}" stroke-width="2"/>`;
- g+=`<rect x="${cx-tiw/2}" y="${ty+(th-tih)/2}" width="${tiw}" height="${tih}" fill="#e8412c" opacity=".88"/>`;
- g+=`<rect x="${cx-bw/2}" y="${by}" width="${bw}" height="${bh}" rx="2" fill="#13204f" stroke="${d.c}" stroke-width="2"/>`;
- g+=`<rect x="${cx-biw/2}" y="${by+(bh-bih)/2}" width="${biw}" height="${bih}" fill="#e8412c" opacity=".88"/>`;
- const r=(d.ti[1]/d.bi[1]).toFixed(2);
- g+=`<text x="${cx}" y="${by+bh+26}" fill="#aebcf0" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">height ratio ${r}</text>`;
- g+=`<text x="${cx}" y="${by+bh+46}" fill="#aebcf0" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">${(Math.hypot(...d.ti)).toFixed(2)}" / ${(Math.hypot(...d.bi)).toFixed(2)}"</text>`;
+["New 3DS XL",[400,240,4.88],[400,240],[320,240,4.18],[320,240]],
+["RG DDS",[1200,720,4.7],[1200,720],[960,720,4],[960,720]],
+["Pocket Duo",[1920,1080,5.5],[1800,1080],[1280,960,4.5],[1280,960]],
+["Lite Plus",[1920,1080,5.5],[1800,1080],[1280,960,4.2],[1280,960]],
+["AYN Thor",[1920,1080,6],[1800,1080],[1240,1080,3.92],[1240,930]]];
+const k=22.5;let g="";
+D.forEach(([n,t,ti,b,bi],i)=>{
+ const cx=64+i*128,box=(a,im,y)=>{const [w,h]=inch(...a,a[0],a[1]).map(v=>v*k),[x,z]=inch(...a,...im).map(v=>v*k);
+ return `<rect x="${cx-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="#1a2a63" stroke="#c3cef5" stroke-width="1.5"/><rect x="${cx-x/2}" y="${y-z/2}" width="${x}" height="${z}" fill="#e8412c"/>`};
+ const r=inch(...t,...ti)[1]/inch(...b,...bi)[1];
+ g+=`<text x="${cx}" y="26" fill="#fff" font-family="Rubik,sans-serif" font-size="17" font-weight="600" text-anchor="middle">${n}</text>`+box(t,ti,86)+box(b,bi,168)+`<text x="${cx}" y="236" fill="#fff" font-family="Rubik,sans-serif" font-size="24" font-weight="600" text-anchor="middle">${r.toFixed(2)}</text>`;
 });
-sv.setAttribute('viewBox','0 0 640 330');
-sv.innerHTML=g;
+g+=`<text x="320" y="270" fill="#c3cef5" font-family="Inter,sans-serif" font-size="17" text-anchor="middle">Top image height ÷ bottom image height</text>`;
+$("#scale").innerHTML=g;
 
-const H=[
- ['New 3DS XL (reference)',1.00,'#8fa0d8'],
- ['RG DDS (3×)',1.01,'var(--dds)'],
- ['Duo Lite Plus, integer 4×',0.95,'var(--rp)'],
- ['Duo Lite Plus, fill height 4.5×',1.07,'var(--rp)'],
- ['AYN Thor (fill)',1.33,'#7a7f95']
-];
-$('#hbars').innerHTML=H.map(([l,v,c])=>`<div class="bar"><span>${l}</span><div class="t"><i style="width:${v/1.5*100}%;--c:${c}"></i><u style="left:${1/1.5*100}%"></u></div><b>${v.toFixed(2)}</b></div>`).join('');
+$("#hb").innerHTML=[["RG DDS, exact 3×",1.01,"--dds"],["Pocket Duo, full height",1.00,"--duo"],["Pocket Duo, strict 4×",.89,"--duo"],["Lite Plus, full height",1.07,"--rp"],["Lite Plus, strict 4×",.95,"--rp"],["AYN Thor, full height",1.33,"--mut"]]
+.map(([l,v,c])=>`<div class="bar"><span>${l}</span><div class="t"><i style="width:${v/1.4*100}%;background:var(${c})"></i><u style="left:${100/1.4}%"></u></div><b>${v.toFixed(2)}</b></div>`).join("");
 
-const C=[
- ['Main movement stick','Left stick sits above the D-pad, in the Circle Pad position: 3DS games feel native','D-pad on top, stick below (DS layout): 3DS movement uses the lower stick'],
- ['Sticks','Capacitive-sensing, small, soft grippy rubber caps; enough range for 3D platformers','Hall effect, low profile, short travel, smooth flat caps; can pinch a finger near the edge'],
- ['Shoulders','Inline microswitch L/R/ZL/ZR, all digital; clicky and loud; awkward for dual-stick games','Inline microswitch, all digital; crisp but louder than other buttons, can be hard to reach'],
- ['D-pad & face','Clicky short-travel D-pad with little pivot; shallow clicky face buttons','Clicky precise dome D-pad; quiet membrane face buttons with good travel'],
- ['Stylus','Built-in retractable, mesh tip; short, hand can cover the lower screen','None in the body; Retroid sells a grip with stylus (about $15)'],
- ['Touch','Capacitive (no resistive)','Capacitive (no resistive)'],
- ['Gyro','6-axis (Anbernic spec)','Accelerometer + gyro (confirmed by Retroid to RetroCatalog)'],
- ['Hinge','About 180°, holds any angle; magnet sleep below 15°','About 180° free-stop, slight wobble reported'],
- ['Size & weight','166 × 93 × 26 mm, about 424–428 g: one of Anbernic’s heaviest, not pocketable','158 × 95 × 23.2 mm, flat back, 372 g spec; fits a jacket pocket'],
- ['Annoyances','AI button where you reach for Start (now remappable); finish smudges; fan runs even in light use','Warm in hand; slight fan whine']
-];
-$('#ctl').innerHTML=C.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const rows=(s,a)=>$(s).innerHTML=a.map(r=>`<tr>${r.map((c,i)=>`<td>${i?c:`<b>${c}</b>`}</td>`).join("")}</tr>`).join("");
+rows("#up",[
+["Screens","Two AMOLED panels, true blacks","Two LCD panels"],
+["Refresh and motion","120 Hz; strobing option listed in GammaOS","60 Hz; about 33 ms persistence, visible ghosting"],
+["Bottom screen","4.5\", matches the top at full height","4.2\", slightly mismatched"],
+["Triggers","Analog, stacked, protrude at the back","Digital, slim, in-line"],
+["Weight","351 g measured","371 g measured"]]);
+rows("#g3",[
+["Mario Kart 7","Runs well at 3×","Steady 60 fps at 3×"],
+["Super Mario 3D Land","Runs well at 3×","Dips to about 45 fps at 3×; fewer with a Turnip driver"],
+["Ocarina of Time 3D","Runs well at 3×","Runs well at 4×"],
+["Metroid: Samus Returns","Shader stutter and timing issues","About 30 fps at 4×"],
+["Monster Hunter 4 Ultimate","60 fps at 3×; about 45 while shaders compile","One tester needed 2×; another got full speed at 4× with a custom driver"],
+["Luigi\u2019s Mansion: Dark Moon","Shader stutter in Azahar","May need 2× in Azahar; full speed at 4× in Thread3D"]]);
+rows("#gx",[["God of War II (PS2, 3×)","60","50"],["Rogue Squadron III (GameCube, 3×)","52","32"],["FAST Racing NEO (Wii U)","60","43"],["Burnout Paradise (Switch)","59","30"]]);
+rows("#sp",[
+["Price","$299.99 (8/128 GB), $364.99 (12/256 GB)","$269 (8/128 GB)","$219 (8/128 GB)"],
+["Chip","Snapdragon G2 Gen 2, Adreno A22","Dragonwing Q-7790, Adreno 722","Dragonwing Q-7790, Adreno 722"],
+["Top screen","4.7\" IPS, 1200×720, 60 Hz","5.5\" AMOLED, 1920×1080, 120 Hz","5.5\" LCD, 1920×1080, 60 Hz"],
+["Bottom screen","4.0\" IPS, 960×720, 60 Hz","4.5\" AMOLED, 1280×960, 120 Hz","4.2\" LCD, 1280×960, 60 Hz"],
+["DS on the bottom","3.75×, or 3× with a border","Exact 5×","Exact 5×"],
+["Left stick","Above the D-pad, like the Circle Pad","Below the D-pad","Below the D-pad"],
+["Triggers","Digital, in-line","Analog, stacked","Digital, in-line"],
+["Stylus","Built in","Optional grip accessory","Optional grip accessory"],
+["Size","166 × 93 × 26 mm","162 × 95.5 × 22.4 mm","158 × 95 × 23.2 mm (Lite body)"],
+["Weight, measured","428 g","351 g","371 g"],
+["Battery","6,000 mAh; runtime not measured","6,000 mAh; 3 to 4 h of 3DS","6,000 mAh; about 3 to 16 h by load"],
+["GammaOS 1.5.2","Supporter early access","Paused for a flicker fix","Supporter early access"],
+["Azahar upstream support","Withdrawn for all Anbernic devices","Not affected","Not affected"]]);
 
-const P=[
- ['Price (USD)','$299.99 (8/128), $364.99 (12/256)','$219 (8/128)'],
- ['Chip','Snapdragon G2 Gen 2 (1× X4 2.8 GHz + 4× A720 + 3× A520)','Dragonwing Q-7790 (Snapdragon 7 Gen 4 class)'],
- ['GPU','Adreno A22','Adreno 722'],
- ['RAM / storage','8 GB + 128 GB or 12 GB + 256 GB, microSD','8 GB LPDDR4x + 128 GB UFS 2.1, microSD'],
- ['Top screen','4.7" IPS 1200×720, 5:3, 60 Hz, 500 nits','5.5" LCD 1920×1080, 16:9, 60 Hz'],
- ['Bottom screen','4.0" IPS 960×720, 4:3, 60 Hz, 500 nits','4.2" LCD 1280×960, 4:3, 60 Hz'],
- ['3DS fit','3× exact, both screens full','Bottom 4× exact; top 4× pillarboxed'],
- ['DS fit','3.75× (non-integer) or 3× boxed','5× exact on bottom'],
- ['Battery','6,000 mAh, 27 W charging; runtime not yet measured','6,000 mAh; about 3 h heavy to 16 h light (RGC)'],
- ['Cooling','40 mm fan + heat pipe; audible in heavy games','Active fan; slight whine'],
- ['OS','Android 16','Android 16; GammaOS build coming'],
- ['Video out','USB-C DisplayPort, 1080p','Yes (per RetroCatalog)'],
- ['Wireless','Wi-Fi 6, BT 5.4','Wi-Fi 6E, BT 5.4'],
- ['Audio','Front-facing stereo speakers, 3.5 mm jack','Stereo speakers, 3.5 mm jack']
-];
-$('#spec').innerHTML=P.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const S=[[33,"0–10%","#2b7a4b"],[8,"10–20%","#8a6a10"],[7,"20–30%","#b5560f"],[6,"30–40%","#c9401f"],[7,"40–50%","#a11d1d"]];
+$("#stk").innerHTML=S.map(([n,l,c])=>`<i style="flex:${n};background:${c}">${n}</i>`).join("");
+$("#key").innerHTML=S.map(([n,l])=>`<span style="flex:${n}">${l}</span>`).join("");
 
-const L=[
- ['Anbernic RG DDS product page','https://anbernic.com/products/rg-dds'],
- ['Gardiner Bryant: Hands-on with the Anbernic RG DDS','https://gardinerbryant.com/hands-on-with-the-anbernic-rg-dds-a-love-letter-to-the-nintendo-3ds/'],
- ['Gardiner Bryant: Hands-on with the Retroid Pocket Duo Lite Plus','https://gardinerbryant.com/hands-on-with-the-retroid-pocket-duo-lite-plus/'],
- ['Geeky Gadgets: RG DDS review (Retro Game Corps summary)','https://www.geeky-gadgets.com/anbernic-rg-dds-console-review/'],
- ['Geeky Gadgets: Duo Lite Plus (Retro Game Corps summary)','https://www.geeky-gadgets.com/retroid-pocket-duo-lite-plus-specs/'],
- ['Retro Handhelds: RG DDS first impressions','https://retrohandhelds.gg/anbernic-rg-dds-first-impressions/'],
- ['Retro Handhelds: RG DDS vs Pocket Duo chip benchmarks','https://retrohandhelds.gg/the-anbernic-rg-dds-might-be-the-retroid-pocket-duo-rival-weve-been-waiting-for/'],
- ['Held Games: RG DDS preview and Azahar withdrawal','https://heldgames.com/guides/anbernic-rg-dds-preview'],
- ['Notebookcheck: RG DDS early review roundup','https://www.notebookcheck.net/Anbernic-RG-DDS-can-even-run-Switch-games-in-tests-but-has-downsides.1470673.0.html'],
- ['RetroCatalog: Pocket Duo Lite+ specs','https://retrocatalog.com/retro-handhelds/retroid-pocket-duo-lite-plus'],
- ['Android Authority: Pocket Duo / Duo Lite specs','https://androidauthority.com/retroid-pocket-duo-specs-pricing-3710136']
-];
-$('#src').innerHTML=L.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join('');
+$("#src").innerHTML=[
+["Anbernic: RG DDS V1.6.27 update","https://anbernic.com/en-br/blogs/news/rg-dds-v1-6-27-system-update"],
+["Anbernic: RG DDS product page","https://anbernic.com/products/rg-dds"],
+["GammaOS wiki: what\u2019s new in 1.5.2","https://wiki.gammaos.net/whats-new"],
+["Niximo: GammaOS 1.5.2 paused for the Pocket Duo","https://niximo.store/blogs/tech-news/gammaos-1-5-2-retro-handhelds-retroid-pocket-duo-paused"],
+["Tech Tactician: is Anbernic using recycled storage?","https://techtactician.com/anbernic-handhelds-recycled-storage-chips/"],
+["Average Tech Nerds: RG DDS storage readings by model","https://averagetechnerds.com/anbernic-rg-dds-storage-issue/"],
+["DroidFeats: worn storage and the return window","https://droidfeats.com/anbernic-handheld-worn-storage-check"],
+["Average Tech Nerds: RG DDS against the Pocket Duo","https://averagetechnerds.com/anbernic-rg-dds-first-impressions/"],
+["Average Tech Nerds: Thread3D explained","https://averagetechnerds.com/thread3d-3ds-emulator-android/"],
+["Gardiner Bryant: Pocket Duo","https://gardinerbryant.com/hands-on-with-the-retroid-pocket-duo/"],
+["Gardiner Bryant: Duo Lite Plus","https://gardinerbryant.com/hands-on-with-the-retroid-pocket-duo-lite-plus/"],
+["Gardiner Bryant: RG DDS","https://gardinerbryant.com/hands-on-with-the-anbernic-rg-dds-a-love-letter-to-the-nintendo-3ds/"],
+["Retro Dodo: Pocket Duo review","https://retrododo.com/retroid-pocket-duo-review/"],
+["Geeky Gadgets: Duo Lite Plus, from Retro Game Corps","https://www.geeky-gadgets.com/retroid-pocket-duo-lite-plus-specs/"],
+["HandheldPicker: measured weights","https://www.handheldpicker.com/blog/anbernic-rg-dds-first-impressions"],
+["Held Games: RG DDS running updates","https://heldgames.com/guides/anbernic-rg-dds-preview"],
+["YouTube: correcting the Duo\u2019s screen tint","https://www.youtube.com/watch?v=lVGUMPq_fZo"],
+["Android Authority: AYN Thor and New 3DS XL sizes","https://www.androidauthority.com/p-3589297/"]
+].map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join("");
 }
 </script>
 </body>
